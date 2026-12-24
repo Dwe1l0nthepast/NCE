@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="新概念手账" />
   <title>新概念英语学习手账 — 1–4 册课文精读 · 回译背诵 · 词汇库</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a5f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-family='Georgia,serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=261224b1" />
+  <link rel="stylesheet" href="styles.css?v=261224g" />
 </head>
 <body>
   <header class="site-header">
@@ -23,10 +23,11 @@
       </div>
 
       <nav class="main-nav" aria-label="主导航">
-        <button class="nav-btn active" data-tab="overview"><span class="nav-ico" aria-hidden="true">🏠</span><span class="nav-txt">学习总览</span></button>
+        <button class="nav-btn active" data-tab="overview"><span class="nav-ico" aria-hidden="true">🏠</span><span class="nav-txt">总览</span></button>
         <button class="nav-btn" data-tab="lessons"><span class="nav-ico" aria-hidden="true">📖</span><span class="nav-txt">课文精读</span></button>
+        <button class="nav-btn" data-tab="grammar"><span class="nav-ico" aria-hidden="true">🧩</span><span class="nav-txt">语法手册</span></button>
         <button class="nav-btn" data-tab="vocab"><span class="nav-ico" aria-hidden="true">🔤</span><span class="nav-txt">单词库</span></button>
-        <button class="nav-btn" data-tab="quiz"><span class="nav-ico" aria-hidden="true">✍️</span><span class="nav-txt">回译自测</span></button>
+        <button class="nav-btn" data-tab="quiz"><span class="nav-ico" aria-hidden="true">✍️</span><span class="nav-txt">自测</span></button>
       </nav>
 
       <div class="header-controls">
@@ -46,13 +47,13 @@
           <span class="tag-badge">New Concept English 1–4</span>
           <h2>系统学透《新概念英语》</h2>
           <p class="hero-desc">
-            已完整收录 <strong>第 1、2、3、4 册全部 276 课逐句双语课文（4,639 句）</strong> 与 <strong>第 1 册 760 个基础词汇</strong>。
+            已完整收录 <strong>第 1–4 册全部 276 课逐句双语课文（4,639 句）</strong>、<strong>52 条英语核心语法手册</strong> 与 <strong>第 1 册 760 个基础词汇</strong>。
             支持整篇连读、看中文遮挡英文回译、每课打卡与跨设备 JSON 进度备份。
           </p>
           <div class="hero-actions">
             <button class="btn-primary" id="continueStudyBtn">继续上次学习</button>
+            <button class="btn-secondary" data-jump="grammar">看英语核心语法（52）</button>
             <button class="btn-secondary" data-jump="vocab">刷第 1 册词汇（760）</button>
-            <button class="btn-secondary" data-jump="quiz">开始回译自测</button>
           </div>
         </div>
 
@@ -63,9 +64,9 @@
             <div class="stat-note" id="statLessonsDone">已打卡 0 课</div>
           </div>
           <div class="stat-box">
-            <div class="stat-num">4,639</div>
-            <div class="stat-label">双语精读原句</div>
-            <div class="stat-note">支持单句朗读与整篇连读</div>
+            <div class="stat-num" id="statGrammarTotal">52</div>
+            <div class="stat-label">核心语法体系</div>
+            <div class="stat-note" id="statGrammarDone">已掌握 0 条</div>
           </div>
           <div class="stat-box accent-emerald">
             <div class="stat-num" id="statVocabTotal">760</div>
@@ -187,6 +188,39 @@
       </div>
     </section>
 
+    <!-- ==================== 2.5 英语核心语法手册 ==================== -->
+    <section id="tab-grammar" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>英语核心语法手册（新概念 1–3 册体系）</h2>
+          <p class="panel-sub">按「句子骨架 → 词法 → 10 大时态 → 语态情态 → 三大从句 → 非谓语 → 高级句式」7 大模块系统串讲，点击 🔊 听美音例句。</p>
+        </div>
+        <div class="vocab-progress-pill" id="grammarProgressPill">已掌握 0 / 52</div>
+      </div>
+
+      <div class="book-bar" id="grammarModuleBar"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="search" id="grammarSearch" class="search-input wide" placeholder="搜索语法标题、公式、时态、从句或例句..." />
+          <select id="grammarStatusFilter" class="select-input" aria-label="语法掌握状态">
+            <option value="all">全部状态</option>
+            <option value="unmastered">只看未掌握</option>
+            <option value="mastered">只看已掌握</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <label class="toggle-chip">
+            <input type="checkbox" id="maskGrammarLogic" />
+            <span>遮挡公式与要点（自测）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grammar-cards" id="grammarCards"></div>
+      <div id="grammarEmptyState" class="empty-state hidden">没有找到匹配的语法条目，换个关键词试试吧。</div>
+    </section>
+
     <!-- ==================== 3. 单词库 ==================== -->
     <section id="tab-vocab" class="tab-panel">
       <div class="panel-header">
@@ -306,7 +340,7 @@
     <p>新概念英语学习手账 · 课文与词库数据整理自 Anki 共享牌组 · 仅供个人非商业英语学习使用</p>
   </footer>
 
-  <script src="data/manifest.js?v=261224b1"></script>
-  <script src="app.js?v=261224b1"></script>
+  <script src="data/manifest.js?v=261224g"></script>
+  <script src="app.js?v=261224g"></script>
 </body>
 </html>

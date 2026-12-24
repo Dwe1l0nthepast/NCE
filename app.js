@@ -11,7 +11,8 @@
       lastBook: 2,
       lastLesson: 1,
       lessons: {},
-      vocab: {}
+      vocab: {},
+      grammar: {}
     };
   }
 
@@ -26,7 +27,8 @@
           lastBook: p.lastBook || 2,
           lastLesson: p.lastLesson || 1,
           lessons: p.lessons || {},
-          vocab: p.vocab || {}
+          vocab: p.vocab || {},
+          grammar: p.grammar || {}
         };
       }
     } catch {
@@ -88,6 +90,11 @@
     vocabPageSize: 50,
     maskVocabEn: false,
     maskVocabCn: false,
+
+    grammarModule: "all",
+    grammarSearch: "",
+    grammarStatus: "all",
+    maskGrammarLogic: false,
 
     quiz: {
       mode: "translate-b2",
@@ -167,6 +174,10 @@
   async function ensureVocabLoaded() {
     const scripts = window.NCE_BOOKS.map((b) => b.vocabScript).filter(Boolean);
     await Promise.all(scripts.map((s) => loadScriptOnce(s)));
+  }
+
+  async function ensureGrammarLoaded() {
+    await loadScriptOnce("data/grammar.js");
   }
 
   // ==================== 纯正英文双语音引擎（兼容国产安卓手机） ====================
@@ -337,8 +348,8 @@
       try {
         const data = JSON.parse(String(reader.result || "{}"));
         const src = data.progress || data;
-        if (!src || (!src.lessons && !src.vocab)) throw new Error("格式无效");
-        ["lessons", "vocab"].forEach((bucket) => {
+        if (!src || (!src.lessons && !src.vocab && !src.grammar)) throw new Error("格式无效");
+        ["lessons", "vocab", "grammar"].forEach((bucket) => {
           if (src[bucket] && typeof src[bucket] === "object") {
             Object.entries(src[bucket]).forEach(([id, rec]) => {
               const cur = progress[bucket][id];
@@ -370,6 +381,10 @@
       renderLessonBookBar();
       renderLessonSidebar();
       renderLessonReader();
+    } else if (tabId === "grammar") {
+      await ensureGrammarLoaded();
+      renderGrammarModuleBar();
+      renderGrammarCards();
     } else if (tabId === "vocab") {
       await ensureVocabLoaded();
       renderVocabTable();
@@ -388,8 +403,13 @@
     const doneVocab = Object.values(progress.vocab).filter((r) => r.status === "done").length;
     const wrongVocab = Object.values(progress.vocab).filter((r) => (r.wrongCount || 0) > 0).length;
 
+    const totalGrammar = window.NCE.grammar.length || 52;
+    const doneGrammar = Object.values(progress.grammar).filter((r) => r.status === "done").length;
+
     document.getElementById("statLessonsTotal").textContent = totalLessons;
     document.getElementById("statLessonsDone").textContent = `已打卡 ${doneLessons} 课`;
+    document.getElementById("statGrammarTotal").textContent = totalGrammar;
+    document.getElementById("statGrammarDone").textContent = `已掌握 ${doneGrammar} 条`;
     document.getElementById("statVocabTotal").textContent = totalVocab;
     document.getElementById("statVocabDone").textContent = `已掌握 ${doneVocab} 词`;
     document.getElementById("statWrongCount").textContent = wrongVocab;
@@ -401,6 +421,7 @@
     document.getElementById("overviewVocabBar").style.width = `${(doneVocab / Math.max(1, totalVocab)) * 100}%`;
 
     document.getElementById("vocabProgressPill").textContent = `已掌握 ${doneVocab} / ${totalVocab}`;
+    document.getElementById("grammarProgressPill").textContent = `已掌握 ${doneGrammar} / ${totalGrammar}`;
     document.getElementById("continueStudyBtn").textContent = `继续学习：第 ${progress.lastBook} 册 Lesson ${String(progress.lastLesson).padStart(3, "0")}`;
 
     renderOverviewBooks();
@@ -539,6 +560,99 @@
       </div>
     `
       )
+      .join("");
+  }
+
+  // ==================== 英语核心语法手册模块 ====================
+  function renderGrammarModuleBar() {
+    const bar = document.getElementById("grammarModuleBar");
+    const all = window.NCE.grammar;
+    const mods = [];
+    const counts = new Map();
+    all.forEach((g) => {
+      if (!counts.has(g.module)) mods.push(g.module);
+      counts.set(g.module, (counts.get(g.module) || 0) + 1);
+    });
+
+    bar.innerHTML = [
+      `<span class="book-bar-label">语法模块：</span>`,
+      `<button class="book-pill ${state.grammarModule === "all" ? "active" : ""}" data-gmod="all">全部（${all.length}）</button>`,
+      ...mods.map(
+        (m) => `<button class="book-pill ${state.grammarModule === m ? "active" : ""}" data-gmod="${escapeHtml(m)}">${escapeHtml(m)}（${counts.get(m)}）</button>`
+      )
+    ].join("");
+  }
+
+  function renderGrammarCards() {
+    const container = document.getElementById("grammarCards");
+    const empty = document.getElementById("grammarEmptyState");
+    const q = state.grammarSearch.trim().toLowerCase();
+
+    const list = window.NCE.grammar.filter((item) => {
+      if (state.grammarModule !== "all" && item.module !== state.grammarModule) return false;
+      const done = isDone("grammar", item.id);
+      if (state.grammarStatus === "mastered" && !done) return false;
+      if (state.grammarStatus === "unmastered" && done) return false;
+      if (!q) return true;
+      return item._search.includes(q);
+    });
+
+    if (list.length === 0) {
+      container.innerHTML = "";
+      empty.classList.remove("hidden");
+      return;
+    }
+
+    empty.classList.add("hidden");
+    const maskCls = state.maskGrammarLogic ? "is-masked" : "";
+
+    container.innerHTML = list
+      .map((item) => {
+        const done = isDone("grammar", item.id);
+        return `
+        <article class="grammar-card ${done ? "row-mastered" : ""}">
+          <div class="grammar-card-head">
+            <input type="checkbox" class="master-checkbox" data-grammar-id="${escapeHtml(item.id)}" ${done ? "checked" : ""} aria-label="标记 ${escapeHtml(item.title)} 已掌握" />
+            <span class="grammar-code">${escapeHtml(item.code)}</span>
+            <span class="grammar-mod-tag">${escapeHtml(item.module)}</span>
+            <span class="grammar-book-tag">${escapeHtml(item.bookRef)}</span>
+            <h3 class="grammar-title">${escapeHtml(item.title)}</h3>
+          </div>
+
+          <div class="${maskCls}" data-reveal-cell>
+            <div class="maskable">
+              <div class="grammar-formula">${escapeHtml(item.formula)}</div>
+              <div class="grammar-explain-grid">
+                <div class="grammar-box">
+                  <span class="grammar-box-label">💡 底层逻辑</span>
+                  ${escapeHtml(item.logic)}
+                </div>
+                <div class="grammar-box pitfall">
+                  <span class="grammar-box-label">⚠️ 易错避坑</span>
+                  ${escapeHtml(item.pitfall)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grammar-ex-list">
+            ${item.examples
+              .map(
+                ([en, cn]) => `
+              <div class="grammar-ex-item">
+                <div>
+                  <div class="grammar-ex-en">${escapeHtml(en)}</div>
+                  <div class="grammar-ex-cn">${escapeHtml(cn)}</div>
+                </div>
+                <button class="speak-btn" data-speak="${escapeHtml(en)}" title="朗读例句">🔊</button>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </article>
+      `;
+      })
       .join("");
   }
 
@@ -784,6 +898,10 @@
     renderLessonBookBar();
     renderLessonSidebar();
     renderLessonReader();
+    if (window.NCE.grammar.length > 0) {
+      renderGrammarModuleBar();
+      renderGrammarCards();
+    }
     renderVocabTable();
     updateStats();
   }
@@ -911,6 +1029,30 @@
       }
     });
 
+    // 语法手册事件
+    document.getElementById("grammarModuleBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-gmod]");
+      if (!btn) return;
+      state.grammarModule = btn.dataset.gmod;
+      renderGrammarModuleBar();
+      renderGrammarCards();
+    });
+    document.getElementById("grammarSearch").addEventListener(
+      "input",
+      debounce((e) => {
+        state.grammarSearch = e.target.value;
+        renderGrammarCards();
+      })
+    );
+    document.getElementById("grammarStatusFilter").addEventListener("change", (e) => {
+      state.grammarStatus = e.target.value;
+      renderGrammarCards();
+    });
+    document.getElementById("maskGrammarLogic").addEventListener("change", (e) => {
+      state.maskGrammarLogic = e.target.checked;
+      renderGrammarCards();
+    });
+
     // 单词库事件
     document.getElementById("vocabSearch").addEventListener(
       "input",
@@ -996,6 +1138,10 @@
       if (cb.dataset.vocabId) {
         setDone("vocab", cb.dataset.vocabId, cb.checked);
         cb.closest("tr")?.classList.toggle("row-mastered", cb.checked);
+        updateStats();
+      } else if (cb.dataset.grammarId) {
+        setDone("grammar", cb.dataset.grammarId, cb.checked);
+        cb.closest(".grammar-card")?.classList.toggle("row-mastered", cb.checked);
         updateStats();
       }
     });

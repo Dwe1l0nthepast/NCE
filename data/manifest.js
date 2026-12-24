@@ -1,5 +1,5 @@
 // 新概念英语 1–4 册数据清单与按需注册中心
-window.NCE_DATA_VERSION = "261224b1";
+window.NCE_DATA_VERSION = "261224g";
 
 window.NCE_BOOKS = [
   {
@@ -51,8 +51,10 @@ window.NCE_BOOKS = [
 window.NCE = {
   lessons: { 1: [], 2: [], 3: [], 4: [] },
   vocab: [],
+  grammar: [],
   loadedScripts: new Set(),
   _vocabIds: new Set(),
+  _grammarIds: new Set(),
 
   makeLessonId(book, lessonNum) {
     return `B${book}:L${String(lessonNum).padStart(3, "0")}`;
@@ -92,6 +94,28 @@ window.NCE = {
         phonetic: phonetic || "",
         meaning: meaning || "",
         _search: `b${book} ${word} ${phonetic} ${meaning}`.toLowerCase()
+      });
+    });
+  },
+
+  registerGrammar(rows) {
+    rows.forEach(([code, module, bookRef, title, formula, logic, pitfall, examples]) => {
+      const id = `G:${code}`;
+      if (this._grammarIds.has(id)) return;
+      this._grammarIds.add(id);
+      const exList = Array.isArray(examples) ? examples : [];
+      const exText = exList.map((e) => `${e[0]} ${e[1]}`).join(" ");
+      this.grammar.push({
+        id,
+        code,
+        module,
+        bookRef,
+        title,
+        formula,
+        logic,
+        pitfall,
+        examples: exList,
+        _search: `${code} ${module} ${bookRef} ${title} ${formula} ${logic} ${pitfall} ${exText}`.toLowerCase()
       });
     });
   }
