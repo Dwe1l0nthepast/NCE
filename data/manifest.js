@@ -1,5 +1,5 @@
 // 新概念英语 1–4 册数据清单与按需注册中心
-window.NCE_DATA_VERSION = "261224g";
+window.NCE_DATA_VERSION = "261224v4";
 
 window.NCE_BOOKS = [
   {
@@ -9,7 +9,7 @@ window.NCE_BOOKS = [
     lessonCount: 72,
     sentenceCount: 1354,
     vocabCount: 760,
-    desc: "72 课经典情景对话 + 760 个基础词汇（含美/英双音标）",
+    desc: "72 课经典情景对话 + 760 词（美/英双音标）",
     lessonScript: "data/book1-lessons.js",
     vocabScript: "data/book1-vocab.js"
   },
@@ -19,10 +19,10 @@ window.NCE_BOOKS = [
     shortName: "第 2 册",
     lessonCount: 96,
     sentenceCount: 1043,
-    vocabCount: 0,
-    desc: "96 篇经典短文，构建核心英语语法与流畅写作基础",
+    vocabCount: 738,
+    desc: "96 篇经典短文 + 738 核心词，构建语法与写作基础",
     lessonScript: "data/book2-lessons.js",
-    vocabScript: ""
+    vocabScript: "data/book2-vocab.js"
   },
   {
     book: 3,
@@ -30,10 +30,10 @@ window.NCE_BOOKS = [
     shortName: "第 3 册",
     lessonCount: 60,
     sentenceCount: 1376,
-    vocabCount: 0,
-    desc: "60 篇中高级叙事与议论文，打通长难句与地道表达",
+    vocabCount: 1018,
+    desc: "60 篇中高级叙事/议论文 + 1,018 进阶词",
     lessonScript: "data/book3-lessons.js",
-    vocabScript: ""
+    vocabScript: "data/book3-vocab.js"
   },
   {
     book: 4,
@@ -41,10 +41,10 @@ window.NCE_BOOKS = [
     shortName: "第 4 册",
     lessonCount: 48,
     sentenceCount: 866,
-    vocabCount: 0,
-    desc: "48 篇名家散文与科普评论，提升高阶阅读与精准表达",
+    vocabCount: 770,
+    desc: "48 篇名家散文评论 + 770 高阶词",
     lessonScript: "data/book4-lessons.js",
-    vocabScript: ""
+    vocabScript: "data/book4-vocab.js"
   }
 ];
 

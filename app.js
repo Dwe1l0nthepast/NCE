@@ -84,6 +84,7 @@
     isPlayingLesson: false,
     playToken: 0,
 
+    vocabBook: "all",
     vocabSearch: "",
     vocabStatus: "all",
     vocabPage: 1,
@@ -171,9 +172,14 @@
     }
   }
 
-  async function ensureVocabLoaded() {
-    const scripts = window.NCE_BOOKS.map((b) => b.vocabScript).filter(Boolean);
-    await Promise.all(scripts.map((s) => loadScriptOnce(s)));
+  async function ensureVocabLoaded(book = "all") {
+    if (book === "all") {
+      const scripts = window.NCE_BOOKS.map((b) => b.vocabScript).filter(Boolean);
+      await Promise.all(scripts.map((s) => loadScriptOnce(s)));
+      return;
+    }
+    const cfg = window.NCE_BOOKS.find((b) => String(b.book) === String(book));
+    if (cfg?.vocabScript) await loadScriptOnce(cfg.vocabScript);
   }
 
   async function ensureGrammarLoaded() {
@@ -386,7 +392,8 @@
       renderGrammarModuleBar();
       renderGrammarCards();
     } else if (tabId === "vocab") {
-      await ensureVocabLoaded();
+      await ensureVocabLoaded(state.vocabBook);
+      renderVocabBookBar();
       renderVocabTable();
     } else if (tabId === "quiz" && state.quiz.questions.length === 0) {
       await startQuiz();
@@ -410,17 +417,17 @@
     document.getElementById("statLessonsDone").textContent = `已打卡 ${doneLessons} 课`;
     document.getElementById("statGrammarTotal").textContent = totalGrammar;
     document.getElementById("statGrammarDone").textContent = `已掌握 ${doneGrammar} 条`;
-    document.getElementById("statVocabTotal").textContent = totalVocab;
+    document.getElementById("statVocabTotal").textContent = totalVocab.toLocaleString();
     document.getElementById("statVocabDone").textContent = `已掌握 ${doneVocab} 词`;
     document.getElementById("statWrongCount").textContent = wrongVocab;
 
     document.getElementById("overviewLessonBarText").textContent = `${doneLessons} / ${totalLessons}`;
     document.getElementById("overviewLessonBar").style.width = `${(doneLessons / Math.max(1, totalLessons)) * 100}%`;
 
-    document.getElementById("overviewVocabBarText").textContent = `${doneVocab} / ${totalVocab}`;
+    document.getElementById("overviewVocabBarText").textContent = `${doneVocab} / ${totalVocab.toLocaleString()}`;
     document.getElementById("overviewVocabBar").style.width = `${(doneVocab / Math.max(1, totalVocab)) * 100}%`;
 
-    document.getElementById("vocabProgressPill").textContent = `已掌握 ${doneVocab} / ${totalVocab}`;
+    document.getElementById("vocabProgressPill").textContent = `已掌握 ${doneVocab} / ${totalVocab.toLocaleString()}`;
     document.getElementById("grammarProgressPill").textContent = `已掌握 ${doneGrammar} / ${totalGrammar}`;
     document.getElementById("continueStudyBtn").textContent = `继续学习：第 ${progress.lastBook} 册 Lesson ${String(progress.lastLesson).padStart(3, "0")}`;
 
@@ -430,19 +437,12 @@
   function renderOverviewBooks() {
     const grid = document.getElementById("overviewBooksGrid");
     grid.innerHTML = window.NCE_BOOKS.map((b) => {
-      let statText = "";
-      let pct = 0;
-      if (b.lessonCount > 0) {
-        const prefix = `B${b.book}:L`;
-        const done = Object.entries(progress.lessons).filter(([id, r]) => id.startsWith(prefix) && r.status === "done").length;
-        pct = Math.round((done / b.lessonCount) * 100);
-        statText = `${b.lessonCount} 课 · ${b.sentenceCount} 句（已打卡 ${done}）`;
-      } else {
-        const prefix = `B${b.book}:W:`;
-        const done = Object.entries(progress.vocab).filter(([id, r]) => id.startsWith(prefix) && r.status === "done").length;
-        pct = Math.round((done / Math.max(1, b.vocabCount)) * 100);
-        statText = `${b.vocabCount} 词汇（已掌握 ${done}）`;
-      }
+      const lPrefix = `B${b.book}:L`;
+      const wPrefix = `B${b.book}:W:`;
+      const lDone = Object.entries(progress.lessons).filter(([id, r]) => id.startsWith(lPrefix) && r.status === "done").length;
+      const wDone = Object.entries(progress.vocab).filter(([id, r]) => id.startsWith(wPrefix) && r.status === "done").length;
+      const pct = Math.round((lDone / Math.max(1, b.lessonCount)) * 100);
+      const statText = `${b.lessonCount} 课（打卡 ${lDone}）· ${b.vocabCount.toLocaleString()} 词（掌握 ${wDone}）`;
       return `
         <article class="book-card" data-open-book="${b.book}">
           <div class="book-card-top">
@@ -657,6 +657,18 @@
   }
 
   // ==================== 单词库模块 ====================
+  function renderVocabBookBar() {
+    const bar = document.getElementById("vocabBookBar");
+    const total = window.NCE_BOOKS.reduce((s, b) => s + b.vocabCount, 0);
+    bar.innerHTML = [
+      `<span class="book-bar-label">选择册数：</span>`,
+      `<button class="book-pill ${state.vocabBook === "all" ? "active" : ""}" data-vbook="all">全部（${total.toLocaleString()}）</button>`,
+      ...window.NCE_BOOKS.map(
+        (b) => `<button class="book-pill ${String(state.vocabBook) === String(b.book) ? "active" : ""}" data-vbook="${b.book}">${b.shortName}（${b.vocabCount.toLocaleString()}）</button>`
+      )
+    ].join("");
+  }
+
   function renderVocabTable() {
     const tbody = document.getElementById("vocabTableBody");
     const empty = document.getElementById("vocabEmptyState");
@@ -664,6 +676,7 @@
     const q = state.vocabSearch.trim().toLowerCase();
 
     const list = window.NCE.vocab.filter((item) => {
+      if (state.vocabBook !== "all" && String(item.book) !== String(state.vocabBook)) return false;
       const done = isDone("vocab", item.id);
       if (state.vocabStatus === "mastered" && !done) return false;
       if (state.vocabStatus === "unmastered" && done) return false;
@@ -739,12 +752,16 @@
   async function startQuiz() {
     stopAudio();
     const mode = document.getElementById("quizMode").value;
+    const bookSel = document.getElementById("quizVocabBook");
+    const isVocabMode = !mode.startsWith("translate-b");
+    bookSel.classList.toggle("hidden", !isVocabMode);
+
     state.quiz.mode = mode;
     state.quiz.index = 0;
     state.quiz.score = 0;
     state.quiz.answered = false;
 
-    if (mode.startsWith("translate-b")) {
+    if (!isVocabMode) {
       const bookNum = Number(mode.replace("translate-b", ""));
       await ensureBookLessonsLoaded(bookNum);
       const allSents = [];
@@ -763,13 +780,15 @@
           en: s.en
         }));
     } else {
-      await ensureVocabLoaded();
-      let pool = window.NCE.vocab;
+      const vBook = bookSel.value;
+      await ensureVocabLoaded(vBook);
+      const bookPool = vBook === "all" ? window.NCE.vocab : window.NCE.vocab.filter((v) => String(v.book) === String(vBook));
+      let pool = bookPool;
       if (mode === "vocab-wrong") {
-        pool = window.NCE.vocab.filter((v) => getWrongCount("vocab", v.id) > 0);
+        pool = bookPool.filter((v) => getWrongCount("vocab", v.id) > 0);
         if (pool.length === 0) {
-          showToast("暂无错题记录，已自动切换为全词库抽查");
-          pool = window.NCE.vocab;
+          showToast("当前范围暂无错题，已自动切换为全词抽查");
+          pool = bookPool;
         }
       }
       const chosen = shuffle(pool).slice(0, Math.min(10, pool.length));
@@ -780,7 +799,7 @@
           return {
             type: "mcq",
             itemId: item.id,
-            badge: "第 1 册词汇 · 看中文选英文",
+            badge: `第 ${item.book} 册词汇 · 看中文选英文`,
             prompt: item.meaning,
             sub: "请选择对应的英文单词",
             speak: item.word,
@@ -792,7 +811,7 @@
         return {
           type: "mcq",
           itemId: item.id,
-          badge: "第 1 册词汇 · 看英文选中文",
+          badge: `第 ${item.book} 册词汇 · 看英文选中文`,
           prompt: item.word,
           sub: item.phonetic,
           speak: item.word,
@@ -902,6 +921,7 @@
       renderGrammarModuleBar();
       renderGrammarCards();
     }
+    renderVocabBookBar();
     renderVocabTable();
     updateStats();
   }
@@ -1054,6 +1074,15 @@
     });
 
     // 单词库事件
+    document.getElementById("vocabBookBar").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-vbook]");
+      if (!btn) return;
+      state.vocabBook = btn.dataset.vbook;
+      state.vocabPage = 1;
+      await ensureVocabLoaded(state.vocabBook);
+      renderVocabBookBar();
+      renderVocabTable();
+    });
     document.getElementById("vocabSearch").addEventListener(
       "input",
       debounce((e) => {
@@ -1094,6 +1123,7 @@
 
     // 测验事件
     document.getElementById("quizMode").addEventListener("change", startQuiz);
+    document.getElementById("quizVocabBook").addEventListener("change", startQuiz);
     document.getElementById("quizRestartBtn").addEventListener("click", startQuiz);
     document.getElementById("quizOptions").addEventListener("click", (e) => {
       const opt = e.target.closest(".quiz-opt");
