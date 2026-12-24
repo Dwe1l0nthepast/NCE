@@ -814,18 +814,13 @@
       e.target.value = "";
     });
 
-    // 总览四册卡片直达
+    // 总览四册卡片直达对应课文
     document.getElementById("overviewBooksGrid").addEventListener("click", async (e) => {
       const card = e.target.closest("[data-open-book]");
       if (!card) return;
-      const b = Number(card.dataset.openBook);
-      if (b === 1) {
-        await switchTab("vocab");
-      } else {
-        state.currentBook = b;
-        state.currentLessonNum = 1;
-        await switchTab("lessons");
-      }
+      state.currentBook = Number(card.dataset.openBook);
+      state.currentLessonNum = 1;
+      await switchTab("lessons");
     });
 
     // 课文精读事件

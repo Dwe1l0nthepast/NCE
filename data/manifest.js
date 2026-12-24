@@ -1,16 +1,16 @@
 // 新概念英语 1–4 册数据清单与按需注册中心
-window.NCE_DATA_VERSION = "261224";
+window.NCE_DATA_VERSION = "261224b1";
 
 window.NCE_BOOKS = [
   {
     book: 1,
     name: "第一册 · 英语初阶",
     shortName: "第 1 册",
-    lessonCount: 0,
-    sentenceCount: 0,
+    lessonCount: 72,
+    sentenceCount: 1354,
     vocabCount: 760,
-    desc: "入门语音、基础句型与高频生活核心词（760 词含美/英双音标）",
-    lessonScript: "",
+    desc: "72 课经典情景对话 + 760 个基础词汇（含美/英双音标）",
+    lessonScript: "data/book1-lessons.js",
     vocabScript: "data/book1-vocab.js"
   },
   {
