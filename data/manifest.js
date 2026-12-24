@@ -1,0 +1,98 @@
+// 新概念英语 1–4 册数据清单与按需注册中心
+window.NCE_DATA_VERSION = "261224";
+
+window.NCE_BOOKS = [
+  {
+    book: 1,
+    name: "第一册 · 英语初阶",
+    shortName: "第 1 册",
+    lessonCount: 0,
+    sentenceCount: 0,
+    vocabCount: 760,
+    desc: "入门语音、基础句型与高频生活核心词（760 词含美/英双音标）",
+    lessonScript: "",
+    vocabScript: "data/book1-vocab.js"
+  },
+  {
+    book: 2,
+    name: "第二册 · 实践与进步",
+    shortName: "第 2 册",
+    lessonCount: 96,
+    sentenceCount: 1043,
+    vocabCount: 0,
+    desc: "96 篇经典短文，构建核心英语语法与流畅写作基础",
+    lessonScript: "data/book2-lessons.js",
+    vocabScript: ""
+  },
+  {
+    book: 3,
+    name: "第三册 · 培养技能",
+    shortName: "第 3 册",
+    lessonCount: 60,
+    sentenceCount: 1376,
+    vocabCount: 0,
+    desc: "60 篇中高级叙事与议论文，打通长难句与地道表达",
+    lessonScript: "data/book3-lessons.js",
+    vocabScript: ""
+  },
+  {
+    book: 4,
+    name: "第四册 · 流利英语",
+    shortName: "第 4 册",
+    lessonCount: 48,
+    sentenceCount: 866,
+    vocabCount: 0,
+    desc: "48 篇名家散文与科普评论，提升高阶阅读与精准表达",
+    lessonScript: "data/book4-lessons.js",
+    vocabScript: ""
+  }
+];
+
+window.NCE = {
+  lessons: { 1: [], 2: [], 3: [], 4: [] },
+  vocab: [],
+  loadedScripts: new Set(),
+  _vocabIds: new Set(),
+
+  makeLessonId(book, lessonNum) {
+    return `B${book}:L${String(lessonNum).padStart(3, "0")}`;
+  },
+
+  makeVocabId(book, word) {
+    return `B${book}:W:${String(word).trim().toLowerCase()}`;
+  },
+
+  registerLessons(book, rows) {
+    this.lessons[book] = rows.map(([num, sents]) => {
+      const id = this.makeLessonId(book, num);
+      const previewEn = sents[0]?.[0] || "";
+      const previewCn = sents[0]?.[1] || "";
+      return {
+        id,
+        book,
+        num,
+        label: `Lesson ${String(num).padStart(3, "0")}`,
+        sents,
+        previewEn,
+        previewCn,
+        _search: `lesson ${num} ${String(num).padStart(3, "0")} ${sents.map((s) => `${s[0]} ${s[1]}`).join(" ")}`.toLowerCase()
+      };
+    });
+  },
+
+  registerVocab(book, rows) {
+    rows.forEach(([word, phonetic, meaning]) => {
+      const id = this.makeVocabId(book, word);
+      if (this._vocabIds.has(id)) return;
+      this._vocabIds.add(id);
+      this.vocab.push({
+        id,
+        book,
+        word,
+        phonetic: phonetic || "",
+        meaning: meaning || "",
+        _search: `b${book} ${word} ${phonetic} ${meaning}`.toLowerCase()
+      });
+    });
+  }
+};

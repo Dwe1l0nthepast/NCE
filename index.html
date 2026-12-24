@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#f8f6f0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="新概念手账" />
+  <title>新概念英语学习手账 — 1–4 册课文精读 · 回译背诵 · 词汇库</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a5f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-family='Georgia,serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=261224" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-seal">N</span>
+        <div>
+          <h1>新概念英语手账</h1>
+          <p class="brand-sub">New Concept English · 精读 · 回译 · 词汇</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-btn active" data-tab="overview"><span class="nav-ico" aria-hidden="true">🏠</span><span class="nav-txt">学习总览</span></button>
+        <button class="nav-btn" data-tab="lessons"><span class="nav-ico" aria-hidden="true">📖</span><span class="nav-txt">课文精读</span></button>
+        <button class="nav-btn" data-tab="vocab"><span class="nav-ico" aria-hidden="true">🔤</span><span class="nav-txt">单词库</span></button>
+        <button class="nav-btn" data-tab="quiz"><span class="nav-ico" aria-hidden="true">✍️</span><span class="nav-txt">回译自测</span></button>
+      </nav>
+
+      <div class="header-controls">
+        <button id="speedToggle" class="pill-btn" title="切换英文朗读语速">🔊 1x</button>
+        <button id="exportBackupBtn" class="pill-btn" title="导出学习进度 JSON 备份"><span class="ctrl-ico">⬇</span><span class="ctrl-txt"> 导出</span></button>
+        <button id="importBackupBtn" class="pill-btn" title="从 JSON 文件恢复学习进度"><span class="ctrl-ico">⬆</span><span class="ctrl-txt"> 导入</span></button>
+        <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. 学习总览 ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="tag-badge">New Concept English 1–4</span>
+          <h2>系统学透《新概念英语》</h2>
+          <p class="hero-desc">
+            已收录 <strong>第 2、3、4 册全部 204 课完整逐句双语课文（3,285 句）</strong> 与 <strong>第 1 册 760 个基础词汇</strong>。
+            支持整篇连读、看中文遮挡英文回译、每课打卡与跨设备 JSON 进度备份。
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" id="continueStudyBtn">继续上次学习</button>
+            <button class="btn-secondary" data-jump="vocab">刷第 1 册词汇（760）</button>
+            <button class="btn-secondary" data-jump="quiz">开始回译自测</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="statLessonsTotal">204</div>
+            <div class="stat-label">已收录完整课文</div>
+            <div class="stat-note" id="statLessonsDone">已打卡 0 课</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">3,285</div>
+            <div class="stat-label">双语精读原句</div>
+            <div class="stat-note">支持单句朗读与整篇连读</div>
+          </div>
+          <div class="stat-box accent-emerald">
+            <div class="stat-num" id="statVocabTotal">760</div>
+            <div class="stat-label">第 1 册核心词</div>
+            <div class="stat-note" id="statVocabDone">已掌握 0 词</div>
+          </div>
+          <div class="stat-box accent-burgundy">
+            <div class="stat-num" id="statWrongCount">0</div>
+            <div class="stat-label">错题本待复习</div>
+            <div class="stat-note">测验答错自动记录</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="books-board">
+        <div class="board-head">
+          <h3>📚 新概念 1–4 册学习看板</h3>
+          <span class="panel-sub">点击任意一册卡片，直接进入对应课文或词库</span>
+        </div>
+        <div class="books-grid" id="overviewBooksGrid"></div>
+      </section>
+
+      <div class="section-grid-2">
+        <article class="info-card">
+          <h3>🎯 经典新概念「4 步精读法」</h3>
+          <ol class="roadmap-list">
+            <li>
+              <strong>第 1 步：整篇连读，先听懂大意</strong>
+              <p>打开课文点「▶ 整篇连读」，先不要看中文，听 2 遍把语调和节奏听熟。</p>
+            </li>
+            <li>
+              <strong>第 2 步：中英对照，逐句拆解表达</strong>
+              <p>对照中文理解每一句的时态、连词和固定搭配，难句可切 <code>0.8x 慢速</code> 反复点读。</p>
+            </li>
+            <li>
+              <strong>第 3 步：开启「遮挡英文」，看中文口头/动笔回译</strong>
+              <p>这是学新概念提分最快的动作！遮住英文看着中文自己说一遍，再点句子翻开和原文对比。</p>
+            </li>
+            <li>
+              <strong>第 4 步：流利朗读并打卡本课</strong>
+              <p>能不卡壳地把全篇回译或流利读下来，就点右上角「打卡本课」进入下一课。</p>
+            </li>
+          </ol>
+        </article>
+
+        <article class="info-card">
+          <h3>💡 进度与学习小贴士</h3>
+          <ul class="tips-list">
+            <li><strong>自动记住上次位置：</strong>下次打开直接点「继续上次学习」，自动回到上次读到的册数和课号。</li>
+            <li><strong>纯正美音双引擎：</strong>手机即使没装英文系统语音包，也会自动切换国内直连在线美音朗读。</li>
+            <li><strong>随时导出备份：</strong>点击顶部 <code>⬇</code> 随时导出进度 JSON，换手机或电脑点 <code>⬆</code> 一键恢复。</li>
+            <li><strong>随时扩充第 1 册课文 / 2–4 册词库：</strong>数据目录 <code>data/</code> 已预留好接口，后续随时追加。</li>
+          </ul>
+          <div class="progress-bars">
+            <div class="progress-row">
+              <span>课文打卡总进度（2–4 册）</span>
+              <span id="overviewLessonBarText">0 / 204</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="overviewLessonBar"></div></div>
+            <div class="progress-row">
+              <span>第 1 册词汇掌握进度</span>
+              <span id="overviewVocabBarText">0 / 760</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill emerald" id="overviewVocabBar"></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 课文精读 ==================== -->
+    <section id="tab-lessons" class="tab-panel">
+      <div class="book-bar" id="lessonBookBar"></div>
+
+      <div class="lesson-workspace">
+        <!-- 左侧课文目录（手机端可折叠展开） -->
+        <aside class="lesson-sidebar" id="lessonSidebar">
+          <div class="sidebar-head">
+            <input type="search" id="lessonSearch" class="search-input" placeholder="搜课号或句子关键词..." />
+            <select id="lessonStatusFilter" class="select-input" aria-label="课文状态筛选">
+              <option value="all">全部课文</option>
+              <option value="undone">未打卡</option>
+              <option value="done">已打卡</option>
+            </select>
+          </div>
+          <div class="lesson-list" id="lessonList"></div>
+        </aside>
+
+        <!-- 右侧课文精读主区 -->
+        <article class="lesson-reader">
+          <div class="reader-top">
+            <div class="reader-title-group">
+              <button id="mobileLessonDrawerBtn" class="pill-btn mobile-only">☰ 选课</button>
+              <div>
+                <div class="reader-eyebrow" id="readerEyebrow">第二册 · 共 96 课</div>
+                <h2 id="readerTitle">Lesson 001</h2>
+              </div>
+            </div>
+
+            <div class="reader-actions">
+              <button id="playLessonBtn" class="btn-primary">▶ 整篇连读</button>
+              <button id="checkLessonBtn" class="btn-secondary">✓ 打卡本课</button>
+            </div>
+          </div>
+
+          <div class="reader-mode-bar">
+            <div class="mode-pills" id="readerModePills">
+              <button class="mode-pill active" data-rmode="both">中英对照</button>
+              <button class="mode-pill" data-rmode="hide-en">遮挡英文（看中回译）</button>
+              <button class="mode-pill" data-rmode="hide-cn">遮挡中文（纯英精读）</button>
+            </div>
+            <div class="lesson-nav-btns">
+              <button id="prevLessonBtn" class="page-btn">← 上一课</button>
+              <button id="nextLessonBtn" class="page-btn">下一课 →</button>
+            </div>
+          </div>
+
+          <div class="sentences-list" id="sentencesList"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 单词库 ==================== -->
+    <section id="tab-vocab" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>新概念英语词汇库</h2>
+          <p class="panel-sub">已收录第 1 册全部 760 个核心词（含美音/英音双音标与详细词性释义），支持遮挡默写与错题筛选。</p>
+        </div>
+        <div class="vocab-progress-pill" id="vocabProgressPill">已掌握 0 / 760</div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="search" id="vocabSearch" class="search-input wide" placeholder="搜索英文单词、音标或中文释义..." />
+          <select id="vocabStatusFilter" class="select-input" aria-label="词汇掌握状态">
+            <option value="all">全部状态</option>
+            <option value="unmastered">只看未掌握</option>
+            <option value="mastered">只看已掌握</option>
+            <option value="wrong">只看错题本</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="toggle-chip">
+            <input type="checkbox" id="maskVocabEn" />
+            <span>遮挡英文</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="maskVocabCn" />
+            <span>遮挡中文</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="study-table vocab-table" id="vocabTable">
+          <thead>
+            <tr>
+              <th class="col-check">✓</th>
+              <th class="col-book">册数</th>
+              <th class="col-word">单词（点喇叭听美音）</th>
+              <th class="col-phonetic">美 / 英音标</th>
+              <th class="col-meaning">词性与中文释义</th>
+            </tr>
+          </thead>
+          <tbody id="vocabTableBody"></tbody>
+        </table>
+      </div>
+      <div id="vocabPagination" class="pagination-bar"></div>
+      <div id="vocabEmptyState" class="empty-state hidden">没有找到匹配的单词。</div>
+    </section>
+
+    <!-- ==================== 4. 回译与词汇自测 ==================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="quiz-shell">
+        <div class="quiz-header">
+          <div>
+            <h2>回译与词汇自测</h2>
+            <p class="panel-sub">既可以随机抽取新概念原句做「看中文回译英文」，也可以刷第 1 册词汇四选一。</p>
+          </div>
+          <div class="quiz-controls">
+            <select id="quizMode" class="select-input" aria-label="测验模式">
+              <option value="translate-b2">课文回译：第 2 册随机原句</option>
+              <option value="translate-b3">课文回译：第 3 册随机原句</option>
+              <option value="translate-b4">课文回译：第 4 册随机原句</option>
+              <option value="vocab-en-cn">第 1 册单词：看英文选中文</option>
+              <option value="vocab-cn-en">第 1 册单词：看中文选英文</option>
+              <option value="vocab-wrong">第 1 册单词：仅抽查错题本</option>
+            </select>
+            <button id="quizRestartBtn" class="btn-primary">新开一轮（10 题）</button>
+          </div>
+        </div>
+
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-meta">
+            <span id="quizProgress">第 1 / 10 题</span>
+            <span id="quizScore">掌握：0</span>
+          </div>
+
+          <div class="quiz-prompt-area">
+            <div class="quiz-badge" id="quizSourceBadge"></div>
+            <div class="quiz-prompt" id="quizPrompt">—</div>
+            <div class="quiz-subprompt" id="quizSubprompt"></div>
+            <button id="quizSpeakBtn" class="pill-btn hidden">🔊 听英文发音</button>
+          </div>
+
+          <!-- 单词四选一区 -->
+          <div class="quiz-options hidden" id="quizOptions"></div>
+
+          <!-- 课文回译核对区 -->
+          <div class="translate-area hidden" id="translateArea">
+            <button id="revealAnswerBtn" class="btn-primary full-btn">显示英文原句并核对</button>
+            <div class="translate-answer hidden" id="translateAnswerBox">
+              <div class="translate-en" id="translateEnText"></div>
+              <div class="translate-actions">
+                <button id="translateSpeakBtn" class="pill-btn">🔊 朗读原句</button>
+                <div class="self-rate-btns">
+                  <button id="rateHardBtn" class="btn-secondary">没翻顺，再练</button>
+                  <button id="rateGoodBtn" class="btn-primary">流利翻出 ✓</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-feedback hidden" id="quizFeedback"></div>
+          <div class="quiz-footer">
+            <button id="quizNextBtn" class="btn-primary hidden">下一题 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <p>新概念英语学习手账 · 课文与词库数据整理自 Anki 共享牌组 · 仅供个人非商业英语学习使用</p>
+  </footer>
+
+  <script src="data/manifest.js?v=261224"></script>
+  <script src="app.js?v=261224"></script>
+</body>
+</html>
