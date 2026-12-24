@@ -81,6 +81,7 @@
     lessonSearch: "",
     lessonStatus: "all",
     readerMode: "both", // both | hide-en | hide-cn
+    yingshiTab: "notes", // notes | syntax
     isPlayingLesson: false,
     playToken: 0,
 
@@ -163,7 +164,21 @@
     if (!cfg || !cfg.lessonScript) return;
     const key = `L:${bookNum}`;
     if (bookPromises.has(key)) return bookPromises.get(key);
-    const p = loadScriptOnce(cfg.lessonScript);
+    const p = (async () => {
+      await loadScriptOnce(cfg.lessonScript);
+      if (cfg.notesScript) {
+        await loadScriptOnce(cfg.notesScript);
+      }
+      // 同步合并中英文标题到已加载课文
+      const notesMap = window.NCE.lessonNotes[bookNum] || {};
+      (window.NCE.lessons[bookNum] || []).forEach((l) => {
+        const note = notesMap[String(l.num)];
+        if (note && note.t && !l.title) {
+          l.title = note.t;
+          l._search = `${l._search} ${note.t.toLowerCase()}`;
+        }
+      });
+    })();
     bookPromises.set(key, p);
     try {
       await p;
@@ -505,7 +520,7 @@
             <span>${l.label}</span>
             <span class="lesson-item-done">${done ? "✓ 已打卡" : `${l.sents.length} 句`}</span>
           </div>
-          <div class="lesson-item-preview">${escapeHtml(l.previewEn)}</div>
+          <div class="lesson-item-preview">${escapeHtml(l.title || l.previewEn)}</div>
         </button>
       `;
       })
@@ -529,7 +544,7 @@
     saveProgress();
 
     document.getElementById("readerEyebrow").textContent = `${cfg?.name || ""} · 共 ${lesson.sents.length} 句`;
-    document.getElementById("readerTitle").textContent = lesson.label;
+    document.getElementById("readerTitle").textContent = lesson.title ? `${lesson.label} · ${lesson.title}` : lesson.label;
 
     const done = isDone("lessons", lesson.id);
     const checkBtn = document.getElementById("checkLessonBtn");
@@ -560,6 +575,62 @@
       </div>
     `
       )
+      .join("");
+
+    renderYingshiNotes(lesson);
+  }
+
+  function highlightSyntaxSymbols(raw) {
+    let html = escapeHtml(raw);
+    html = html
+      .replace(/\(/g, '<span class="syn-b-attr">(</span>')
+      .replace(/\)/g, '<span class="syn-b-attr">)</span>')
+      .replace(/\[/g, '<span class="syn-b-adv">[</span>')
+      .replace(/\]/g, '<span class="syn-b-adv">]</span>')
+      .replace(/\{/g, '<span class="syn-b-appo">{</span>')
+      .replace(/\}/g, '<span class="syn-b-appo">}</span>')
+      .replace(/&lt;/g, '<span class="syn-b-comp">&lt;</span>')
+      .replace(/&gt;/g, '<span class="syn-b-comp">&gt;</span>');
+    return html;
+  }
+
+  function renderYingshiNotes(lesson) {
+    const panel = document.getElementById("yingshiNotesPanel");
+    const notesBody = document.getElementById("yingshiNotesBody");
+    const syntaxBody = document.getElementById("yingshiSyntaxBody");
+    const noteObj = window.NCE.lessonNotes[lesson.book]?.[String(lesson.num)];
+
+    if (!noteObj || ((!noteObj.n || noteObj.n.length === 0) && (!noteObj.s || noteObj.s.length === 0))) {
+      panel.classList.add("hidden");
+      return;
+    }
+
+    panel.classList.remove("hidden");
+    const hasSyntax = noteObj.s && noteObj.s.length > 0;
+    const syntaxBtn = document.querySelector('#yingshiTabs [data-ytab="syntax"]');
+    if (syntaxBtn) syntaxBtn.classList.toggle("hidden", !hasSyntax);
+    if (!hasSyntax && state.yingshiTab === "syntax") {
+      state.yingshiTab = "notes";
+    }
+
+    document.querySelectorAll("#yingshiTabs [data-ytab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.ytab === state.yingshiTab);
+    });
+    notesBody.classList.toggle("hidden", state.yingshiTab !== "notes");
+    syntaxBody.classList.toggle("hidden", state.yingshiTab !== "syntax");
+
+    notesBody.innerHTML = (noteObj.n || [])
+      .map((p) => {
+        let cls = "ynote-para";
+        if (/^\d+\.\s/.test(p)) cls += " is-head";
+        else if (p.startsWith("[学习提示]") || p.startsWith("注释：") || p.startsWith("注释:")) cls += " is-tip";
+        else if (p.startsWith("[语法符号讲解]")) cls += " is-sym";
+        return `<p class="${cls}">${escapeHtml(p)}</p>`;
+      })
+      .join("");
+
+    syntaxBody.innerHTML = (noteObj.s || [])
+      .map((sp) => `<div class="syntax-para">${highlightSyntaxSymbols(sp)}</div>`)
       .join("");
   }
 
@@ -1023,6 +1094,14 @@
       state.readerMode = btn.dataset.rmode;
       document.querySelectorAll("#readerModePills .mode-pill").forEach((b) => b.classList.toggle("active", b === btn));
       renderLessonReader();
+    });
+
+    document.getElementById("yingshiTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ytab]");
+      if (!btn) return;
+      state.yingshiTab = btn.dataset.ytab;
+      const lesson = getCurrentLesson();
+      if (lesson) renderYingshiNotes(lesson);
     });
 
     document.getElementById("prevLessonBtn").addEventListener("click", () => {

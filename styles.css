@@ -619,6 +619,145 @@ code {
 
 .speak-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
 
+/* ==================== Yingshi Lesson Notes Panel ==================== */
+.yingshi-panel {
+  margin-top: 1.5rem;
+  padding-top: 1.3rem;
+  border-top: 2px dashed var(--border);
+}
+
+.yingshi-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+
+.yingshi-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--navy);
+}
+
+.yingshi-sub {
+  margin: 0.18rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.yingshi-sub a,
+.site-footer a {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.yingshi-sub a:hover,
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
+.yingshi-tabs {
+  display: flex;
+  gap: 0.3rem;
+  background: #eeeae0;
+  padding: 0.22rem;
+  border-radius: 9px;
+}
+
+.symbol-legend {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.82rem;
+}
+
+.symbol-legend summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--navy);
+  user-select: none;
+}
+
+.legend-grid {
+  margin-top: 0.55rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 0.85rem;
+  color: var(--ink-muted);
+}
+
+.sym-attr { color: #25589b; font-weight: 700; }
+.sym-adv { color: #2f7d57; font-weight: 700; }
+.sym-comp { color: #b55b2d; font-weight: 700; }
+.sym-appo { color: #8f2d4a; font-weight: 700; }
+.sym-ins { color: #6d4c9c; font-weight: 700; }
+
+.yingshi-notes-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ynote-para {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.72;
+  color: var(--ink);
+  padding: 0.55rem 0.8rem;
+  background: var(--surface-soft);
+  border-radius: 9px;
+  border: 1px solid #efeae0;
+}
+
+.ynote-para.is-head {
+  background: var(--navy-soft);
+  border-left: 3px solid var(--navy);
+  font-weight: 700;
+  color: var(--navy);
+  font-family: var(--font-serif);
+}
+
+.ynote-para.is-tip {
+  background: var(--gold-soft);
+  border-color: #ead8a8;
+}
+
+.ynote-para.is-sym {
+  background: var(--emerald-soft);
+  border-color: #c8e3d3;
+  font-size: 0.88rem;
+}
+
+.yingshi-syntax-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.syntax-para {
+  font-family: var(--font-serif);
+  font-size: 1.03rem;
+  line-height: 1.85;
+  padding: 0.95rem 1.05rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--ink);
+}
+
+.syn-b-attr { color: #25589b; font-weight: 700; }
+.syn-b-adv { color: #2f7d57; font-weight: 700; }
+.syn-b-appo { color: #8f2d4a; font-weight: 700; }
+.syn-b-comp { color: #b55b2d; font-weight: 700; }
+
+@media (max-width: 768px) {
+  .legend-grid { grid-template-columns: 1fr; }
+}
+
 /* Masking for Active Recall */
 .maskable {
   transition: filter 0.18s ease, background 0.18s ease;

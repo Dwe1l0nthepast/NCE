@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="新概念手账" />
   <title>新概念英语学习手账 — 1–4 册课文精读 · 回译背诵 · 词汇库</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a5f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-family='Georgia,serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=261224v4" />
+  <link rel="stylesheet" href="styles.css?v=261224ys" />
 </head>
 <body>
   <header class="site-header">
@@ -183,6 +183,35 @@
           </div>
 
           <div class="sentences-list" id="sentencesList"></div>
+
+          <!-- 吴应时老师精讲笔记与语法符号划分（2/3/4 册自动展示） -->
+          <section class="yingshi-panel hidden" id="yingshiNotesPanel">
+            <div class="yingshi-head">
+              <div>
+                <h3>📝 吴应时 · 本课语法符号与逐句精讲</h3>
+                <p class="yingshi-sub">整理自《应时新概念英语》免费公开版（<a href="https://github.com/wish1776/nce" target="_blank" rel="noopener noreferrer">github.com/wish1776/nce</a>）</p>
+              </div>
+              <div class="yingshi-tabs" id="yingshiTabs">
+                <button class="mode-pill active" data-ytab="notes">逐句精讲笔记</button>
+                <button class="mode-pill" data-ytab="syntax">语法符号划分课文</button>
+              </div>
+            </div>
+
+            <details class="symbol-legend">
+              <summary>语法符号体系图例速查（点此展开）</summary>
+              <div class="legend-grid">
+                <span><b class="sym-attr">( 定语 )</b> 修饰名词的定语 / 定语从句</span>
+                <span><b class="sym-adv">[ 状语 ]</b> 时间、地点、方式、程度、状语从句</span>
+                <span><b class="sym-comp">&lt; 补语 &gt;</b> 宾语补足语 / 主语补足语</span>
+                <span><b class="sym-appo">{ 同位语 }</b> 解释说明前面名词的同位语</span>
+                <span><b class="sym-ins">^ 插入语 ^</b> 句中插入的补充成分</span>
+                <span><b>标点外符号</b> 如 <code>.)</code> / <code>.]</code> 表示整个从句，标点内为短语成分</span>
+              </div>
+            </details>
+
+            <div class="yingshi-notes-body" id="yingshiNotesBody"></div>
+            <div class="yingshi-syntax-body hidden" id="yingshiSyntaxBody"></div>
+          </section>
         </article>
       </div>
     </section>
@@ -345,10 +374,14 @@
   <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
 
   <footer class="site-footer">
-    <p>新概念英语学习手账 · 课文与词库数据整理自 Anki 共享牌组 · 仅供个人非商业英语学习使用</p>
+    <p>
+      新概念英语学习手账 · 课文与词库整理自 Anki 共享牌组 · 第 2–4 册精讲笔记整理自吴应时
+      <a href="https://github.com/wish1776/nce" target="_blank" rel="noopener noreferrer">《应时新概念英语》</a>
+      免费公开版 · 仅供个人非商业学习使用
+    </p>
   </footer>
 
-  <script src="data/manifest.js?v=261224v4"></script>
-  <script src="app.js?v=261224v4"></script>
+  <script src="data/manifest.js?v=261224ys"></script>
+  <script src="app.js?v=261224ys"></script>
 </body>
 </html>

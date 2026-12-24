@@ -1,5 +1,5 @@
 // 新概念英语 1–4 册数据清单与按需注册中心
-window.NCE_DATA_VERSION = "261224v4";
+window.NCE_DATA_VERSION = "261224ys";
 
 window.NCE_BOOKS = [
   {
@@ -11,6 +11,7 @@ window.NCE_BOOKS = [
     vocabCount: 760,
     desc: "72 课经典情景对话 + 760 词（美/英双音标）",
     lessonScript: "data/book1-lessons.js",
+    notesScript: "",
     vocabScript: "data/book1-vocab.js"
   },
   {
@@ -20,8 +21,9 @@ window.NCE_BOOKS = [
     lessonCount: 96,
     sentenceCount: 1043,
     vocabCount: 738,
-    desc: "96 篇经典短文 + 738 核心词，构建语法与写作基础",
+    desc: "96 课课文 + 吴应时逐句精讲 + 738 核心词",
     lessonScript: "data/book2-lessons.js",
+    notesScript: "data/book2-notes.js",
     vocabScript: "data/book2-vocab.js"
   },
   {
@@ -31,8 +33,9 @@ window.NCE_BOOKS = [
     lessonCount: 60,
     sentenceCount: 1376,
     vocabCount: 1018,
-    desc: "60 篇中高级叙事/议论文 + 1,018 进阶词",
+    desc: "60 课课文 + 吴应时逐句精讲 + 1,018 进阶词",
     lessonScript: "data/book3-lessons.js",
+    notesScript: "data/book3-notes.js",
     vocabScript: "data/book3-vocab.js"
   },
   {
@@ -42,14 +45,16 @@ window.NCE_BOOKS = [
     lessonCount: 48,
     sentenceCount: 866,
     vocabCount: 770,
-    desc: "48 篇名家散文评论 + 770 高阶词",
+    desc: "48 课课文 + 吴应时逐句精讲 + 770 高阶词",
     lessonScript: "data/book4-lessons.js",
+    notesScript: "data/book4-notes.js",
     vocabScript: "data/book4-vocab.js"
   }
 ];
 
 window.NCE = {
   lessons: { 1: [], 2: [], 3: [], 4: [] },
+  lessonNotes: { 1: {}, 2: {}, 3: {}, 4: {} },
   vocab: [],
   grammar: [],
   loadedScripts: new Set(),
@@ -79,6 +84,19 @@ window.NCE = {
         previewCn,
         _search: `lesson ${num} ${String(num).padStart(3, "0")} ${sents.map((s) => `${s[0]} ${s[1]}`).join(" ")}`.toLowerCase()
       };
+    });
+  },
+
+  registerLessonNotes(book, notesMap) {
+    this.lessonNotes[book] = notesMap || {};
+    // 若对应课文已加载，立即合并中英文标题并更新检索索引
+    const list = this.lessons[book] || [];
+    list.forEach((l) => {
+      const note = this.lessonNotes[book][String(l.num)];
+      if (note && note.t) {
+        l.title = note.t;
+        l._search = `${l._search} ${note.t.toLowerCase()}`;
+      }
     });
   },
 
