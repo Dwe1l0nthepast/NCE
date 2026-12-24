@@ -1009,6 +1009,28 @@
       await switchTab("lessons");
     });
 
+    // 夜间模式切换
+    const themeBtn = document.getElementById("themeToggle");
+    const syncThemeBtn = () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      if (themeBtn) {
+        themeBtn.textContent = dark ? "☀️" : "🌙";
+        themeBtn.title = dark ? "切换日间模式" : "切换夜间模式";
+      }
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.content = dark ? "#15171a" : "#f8f6f0";
+    };
+    syncThemeBtn();
+    themeBtn?.addEventListener("click", () => {
+      const nextDark = document.documentElement.dataset.theme !== "dark";
+      if (nextDark) document.documentElement.dataset.theme = "dark";
+      else delete document.documentElement.dataset.theme;
+      try {
+        localStorage.setItem("nce_theme", nextDark ? "dark" : "light");
+      } catch {}
+      syncThemeBtn();
+    });
+
     // 语速 & 备份
     document.getElementById("speedToggle").addEventListener("click", (e) => {
       state.speechRate = state.speechRate === 1.0 ? 0.8 : 1.0;

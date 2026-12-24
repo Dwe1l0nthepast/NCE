@@ -4,12 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#f8f6f0" />
+  <meta name="theme-color" id="metaThemeColor" content="#f8f6f0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="新概念手账" />
   <title>新概念英语学习手账 — 1–4 册课文精读 · 回译背诵 · 词汇库</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("nce_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        if (t === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          var m = document.getElementById("metaThemeColor");
+          if (m) m.content = "#15171a";
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a5f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-family='Georgia,serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=261224ys" />
+  <link rel="stylesheet" href="styles.css?v=261224d" />
 </head>
 <body>
   <header class="site-header">
@@ -31,6 +43,7 @@
       </nav>
 
       <div class="header-controls">
+        <button id="themeToggle" class="pill-btn" title="切换夜间 / 日间模式" aria-label="切换夜间模式">🌙</button>
         <button id="speedToggle" class="pill-btn" title="切换英文朗读语速">🔊 1x</button>
         <button id="exportBackupBtn" class="pill-btn" title="导出学习进度 JSON 备份"><span class="ctrl-ico">⬇</span><span class="ctrl-txt"> 导出</span></button>
         <button id="importBackupBtn" class="pill-btn" title="从 JSON 文件恢复学习进度"><span class="ctrl-ico">⬆</span><span class="ctrl-txt"> 导入</span></button>
@@ -381,7 +394,7 @@
     </p>
   </footer>
 
-  <script src="data/manifest.js?v=261224ys"></script>
-  <script src="app.js?v=261224ys"></script>
+  <script src="data/manifest.js?v=261224d"></script>
+  <script src="app.js?v=261224d"></script>
 </body>
 </html>

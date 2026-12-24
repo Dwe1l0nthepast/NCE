@@ -1377,3 +1377,144 @@ code {
 @media (max-width: 460px) {
   .books-grid { grid-template-columns: 1fr; }
 }
+
+/* ==================== 护眼夜间模式（[data-theme="dark"]） ==================== */
+[data-theme="dark"] {
+  --bg: #15171a;
+  --surface: #1e2126;
+  --surface-soft: #252930;
+  --border: #313640;
+  --border-strong: #434a57;
+  --ink: #e8e6e0;
+  --ink-muted: #9ea4ae;
+  --navy: #7aa8e8;
+  --navy-soft: #1e2c40;
+  --emerald: #6bc492;
+  --emerald-soft: #1c3328;
+  --terracotta: #e39166;
+  --terracotta-soft: #36251d;
+  --burgundy: #e07a98;
+  --burgundy-soft: #38202a;
+  --gold-soft: #332c1d;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .site-header {
+  background: rgba(21, 23, 26, 0.94);
+}
+
+[data-theme="dark"] code,
+[data-theme="dark"] .grammar-book-tag,
+[data-theme="dark"] .sentence-num {
+  background: #2b3038;
+}
+
+[data-theme="dark"] .main-nav,
+[data-theme="dark"] .mode-pills,
+[data-theme="dark"] .yingshi-tabs {
+  background: #262a32;
+}
+
+[data-theme="dark"] .study-table thead th {
+  background: #262a32;
+}
+
+[data-theme="dark"] .study-table tbody td {
+  border-bottom-color: #2b3038;
+}
+
+[data-theme="dark"] .study-table tbody tr:hover {
+  background: #242830;
+}
+
+[data-theme="dark"] .study-table tbody tr.row-mastered,
+[data-theme="dark"] .grammar-card.row-mastered {
+  background: #1b2c22;
+  border-color: #2e543d;
+}
+
+[data-theme="dark"] .progress-track,
+[data-theme="dark"] .mini-bar {
+  background: #2c313a;
+}
+
+[data-theme="dark"] .stat-box.accent-emerald,
+[data-theme="dark"] .vocab-progress-pill,
+[data-theme="dark"] .book-1,
+[data-theme="dark"] .ynote-para.is-sym {
+  border-color: #2e543d;
+}
+
+[data-theme="dark"] .stat-box.accent-burgundy,
+[data-theme="dark"] .book-4 {
+  border-color: #5b2d3f;
+}
+
+[data-theme="dark"] .book-2,
+[data-theme="dark"] .lesson-item.active,
+[data-theme="dark"] .translate-answer {
+  border-color: #2e486b;
+}
+
+[data-theme="dark"] .book-3,
+[data-theme="dark"] .grammar-box.pitfall {
+  border-color: #5b3b29;
+}
+
+[data-theme="dark"] .sentence-card,
+[data-theme="dark"] .grammar-box,
+[data-theme="dark"] .grammar-ex-item,
+[data-theme="dark"] .ynote-para {
+  border-color: #323844;
+}
+
+[data-theme="dark"] .ynote-para.is-tip,
+[data-theme="dark"] .quiz-feedback {
+  border-color: #594b28;
+}
+
+[data-theme="dark"] .is-masked .maskable {
+  background: #303642;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .book-pill.active,
+[data-theme="dark"] .page-btn.active,
+[data-theme="dark"] .grammar-code {
+  background: #335c96;
+  border-color: #335c96;
+  color: #fff;
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  background: #3f6db0;
+}
+
+[data-theme="dark"] .btn-primary.playing {
+  background: #9e3857;
+}
+
+[data-theme="dark"] .sym-attr, [data-theme="dark"] .syn-b-attr { color: #7aa8e8; }
+[data-theme="dark"] .sym-adv,  [data-theme="dark"] .syn-b-adv  { color: #6bc492; }
+[data-theme="dark"] .sym-comp, [data-theme="dark"] .syn-b-comp { color: #e39166; }
+[data-theme="dark"] .sym-appo, [data-theme="dark"] .syn-b-appo { color: #e07a98; }
+[data-theme="dark"] .sym-ins { color: #b794e6; }
+
+[data-theme="dark"] .toast {
+  background: #2f3540;
+  border: 1px solid #485160;
+}
+
+@media (max-width: 768px) {
+  [data-theme="dark"] .site-header {
+    background: var(--bg);
+  }
+  [data-theme="dark"] .main-nav {
+    background: rgba(28, 31, 37, 0.97);
+    border-top-color: var(--border);
+  }
+  [data-theme="dark"] .vocab-table .col-meaning {
+    border-top-color: #333944;
+  }
+}
