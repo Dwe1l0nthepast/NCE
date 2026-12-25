@@ -1,5 +1,5 @@
 // 新概念英语 1–4 册数据清单与按需注册中心
-window.NCE_DATA_VERSION = "261224d";
+window.NCE_DATA_VERSION = "261225g2";
 
 window.NCE_BOOKS = [
   {
@@ -116,24 +116,27 @@ window.NCE = {
     });
   },
 
-  registerGrammar(rows) {
-    rows.forEach(([code, module, bookRef, title, formula, logic, pitfall, examples]) => {
-      const id = `G:${code}`;
+  registerGrammarCourse(lessons) {
+    (lessons || []).forEach((item) => {
+      const id = `GC:${item.id}`;
       if (this._grammarIds.has(id)) return;
       this._grammarIds.add(id);
-      const exList = Array.isArray(examples) ? examples : [];
-      const exText = exList.map((e) => `${e[0]} ${e[1]}`).join(" ");
+      const secText = (item.sections || [])
+        .map((s) => {
+          const tbl = s.table
+            ? `${(s.table.headers || []).join(" ")} ${(s.table.rows || []).map((r) => r.join(" ")).join(" ")}`
+            : "";
+          return `${s.heading || ""} ${s.text || ""} ${tbl}`;
+        })
+        .join(" ");
+      const misText = (item.mistakes || []).map((m) => `${m.wrong} ${m.right} ${m.why}`).join(" ");
+      const exText = (item.examples || []).map((e) => `${e[0]} ${e[1]}`).join(" ");
+      const quizText = (item.quiz || []).map((q) => `${q.q} ${q.explain}`).join(" ");
       this.grammar.push({
+        ...item,
+        code: item.id,
         id,
-        code,
-        module,
-        bookRef,
-        title,
-        formula,
-        logic,
-        pitfall,
-        examples: exList,
-        _search: `${code} ${module} ${bookRef} ${title} ${formula} ${logic} ${pitfall} ${exText}`.toLowerCase()
+        _search: `${item.id} ${item.chapter} ${item.bookRef} ${item.title} ${item.intro} ${secText} ${misText} ${exText} ${quizText}`.toLowerCase()
       });
     });
   }

@@ -375,6 +375,7 @@ code {
 .progress-track { height: 8px; background: #eee9de; border-radius: 999px; overflow: hidden; margin-bottom: 0.8rem; }
 .progress-fill { height: 100%; width: 0%; background: var(--navy); border-radius: 999px; transition: width 0.3s ease; }
 .progress-fill.emerald { background: var(--emerald); }
+.progress-fill.terracotta { background: var(--terracotta); }
 
 /* ==================== Lesson Reader Workspace ==================== */
 .book-bar {
@@ -909,143 +910,467 @@ code {
 
 .meaning-text { font-weight: 500; color: var(--ink); }
 
-/* ==================== English Core Grammar Handbook ==================== */
-.grammar-cards {
+/* ==================== Zero-Foundation Grammar Course ==================== */
+.grammar-chapter-list {
+  gap: 0.65rem;
+}
+
+.gchapter-group {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.22rem;
 }
 
-.grammar-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1.15rem 1.25rem;
-  box-shadow: var(--shadow);
-  transition: background 0.15s ease;
-}
-
-.grammar-card.row-mastered {
-  background: #f3faf5;
-  border-color: #c8e3d3;
-}
-
-.grammar-card-head {
+.gchapter-group-head {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.7rem;
-}
-
-.grammar-code {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  gap: 0.5rem;
+  font-size: 0.77rem;
   font-weight: 800;
-  background: var(--navy);
-  color: #fff;
-  padding: 0.14rem 0.45rem;
-  border-radius: 6px;
-}
-
-.grammar-mod-tag {
-  font-size: 0.74rem;
-  font-weight: 700;
-  background: var(--navy-soft);
-  color: var(--navy);
-  padding: 0.14rem 0.52rem;
-  border-radius: 6px;
-}
-
-.grammar-book-tag {
-  font-size: 0.74rem;
-  font-weight: 700;
-  background: #f0ebe0;
   color: var(--ink-muted);
-  padding: 0.14rem 0.52rem;
-  border-radius: 6px;
+  background: #f1ede3;
+  padding: 0.34rem 0.65rem;
+  border-radius: 7px;
+  letter-spacing: 0.01em;
 }
 
-.grammar-title {
-  margin: 0;
-  font-size: 1.12rem;
-  color: var(--ink);
-  flex: 1 1 auto;
+.gchapter-progress {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  padding: 0.05rem 0.42rem;
+  border-radius: 999px;
 }
 
-.grammar-formula {
-  font-family: ui-monospace, SFMono-Regular, Consolas, var(--font-sans);
-  font-size: 0.9rem;
+.gcourse-nav-title {
+  line-height: 1.35;
+}
+
+.grammar-nav-bar {
+  padding-top: 0.85rem;
+  padding-bottom: 1.1rem;
+}
+
+.grammar-book-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--navy);
   background: var(--navy-soft);
-  border-left: 3px solid var(--navy);
-  padding: 0.5rem 0.75rem;
-  border-radius: 0 8px 8px 0;
-  margin-bottom: 0.65rem;
+  color: var(--navy);
+  border: 1px solid #c4d4e9;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
 }
 
-.grammar-explain-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
-  margin-bottom: 0.75rem;
+.gcourse-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
 }
 
-.grammar-box {
+.gcourse-intro {
+  background: var(--navy-soft);
+  border-left: 4px solid var(--navy);
+  border-radius: 0 12px 12px 0;
+  padding: 1rem 1.15rem;
+}
+
+.gcourse-intro-label {
+  display: inline-block;
+  font-size: 0.79rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 0.3rem;
+}
+
+.gcourse-intro-text {
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.gcourse-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.gcourse-section {
   background: var(--surface-soft);
   border: 1px solid #ece7db;
+  border-radius: 13px;
+  padding: 1.1rem 1.2rem;
+}
+
+.gcourse-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.gcourse-sec-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.gcourse-sec-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--navy);
+  line-height: 1.4;
+}
+
+.gcourse-sec-text {
+  font-size: 0.94rem;
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+.gcourse-table-wrap {
+  margin-top: 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 0.65rem 0.8rem;
-  font-size: 0.89rem;
+  background: var(--surface);
+}
+
+.gcourse-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  min-width: 480px;
+}
+
+.gcourse-table thead th {
+  background: #f2eee5;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.62rem 0.78rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.gcourse-table tbody td {
+  padding: 0.62rem 0.78rem;
+  border-bottom: 1px solid #f0ebe0;
+  vertical-align: top;
   line-height: 1.55;
 }
 
-.grammar-box.pitfall {
-  background: var(--terracotta-soft);
-  border-color: #efd4c4;
+.gcourse-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-.grammar-box-label {
-  display: block;
-  font-size: 0.76rem;
+.gcourse-table tbody tr:nth-child(even) {
+  background: #faf8f3;
+}
+
+.gcourse-block-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.04rem;
+  color: var(--ink);
+}
+
+.mistake-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mistake-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.mistake-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.68rem 0.9rem;
+}
+
+.mistake-row.is-wrong {
+  background: var(--burgundy-soft);
+  border-bottom: 1px solid #edd0d9;
+}
+
+.mistake-row.is-right {
+  background: var(--emerald-soft);
+  border-bottom: 1px solid #cce5d6;
+}
+
+.mistake-badge {
+  font-size: 0.75rem;
   font-weight: 800;
-  color: var(--navy);
-  margin-bottom: 0.2rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.grammar-box.pitfall .grammar-box-label {
-  color: var(--terracotta);
+.mistake-badge.wrong {
+  background: #fff;
+  color: var(--burgundy);
+}
+
+.mistake-badge.right {
+  background: #fff;
+  color: var(--emerald);
+}
+
+.mistake-en {
+  flex: 1;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.48;
+}
+
+.mistake-row.is-wrong .mistake-en {
+  color: var(--burgundy);
+}
+
+.mistake-why {
+  padding: 0.65rem 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
+  background: var(--surface-soft);
+}
+
+.mistake-why strong {
+  color: var(--ink);
 }
 
 .grammar-ex-list {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .grammar-ex-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.55rem 0.75rem;
+  gap: 0.7rem;
+  padding: 0.68rem 0.85rem;
   background: var(--surface-soft);
   border: 1px solid #ece7db;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .grammar-ex-en {
   font-family: var(--font-serif);
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
+  line-height: 1.5;
 }
 
 .grammar-ex-cn {
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   color: var(--ink-muted);
-  margin-top: 0.1rem;
+  margin-top: 0.14rem;
+}
+
+.gcourse-quiz {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 1.15rem 1.2rem;
+}
+
+.gquiz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.gquiz-head .gcourse-block-title {
+  margin: 0;
+}
+
+.gquiz-head-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.gquiz-score-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  border: 1px solid #c3e2d1;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+}
+
+.gquiz-hint {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.gquiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.gquiz-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.95rem 1rem;
+}
+
+.gquiz-q {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.55;
+  margin-bottom: 0.7rem;
+}
+
+.gquiz-qnum {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: var(--navy);
+  color: #fff;
+  padding: 0.08rem 0.44rem;
+  border-radius: 5px;
+  margin-right: 0.48rem;
+  vertical-align: 1px;
+}
+
+.gquiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.gquiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 0.62rem 0.8rem;
+  border-radius: 9px;
+  cursor: pointer;
+  line-height: 1.48;
+  transition: all 0.14s ease;
+}
+
+.gquiz-opt:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: var(--navy-soft);
+}
+
+.gquiz-opt:disabled {
+  cursor: default;
+}
+
+.gquiz-opt-letter {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ece7db;
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.gquiz-opt.correct {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+  color: var(--emerald);
+  font-weight: 600;
+}
+
+.gquiz-opt.correct .gquiz-opt-letter {
+  background: var(--emerald);
+  color: #fff;
+}
+
+.gquiz-opt.wrong {
+  background: var(--burgundy-soft);
+  border-color: var(--burgundy);
+  color: var(--burgundy);
+}
+
+.gquiz-opt.wrong .gquiz-opt-letter {
+  background: var(--burgundy);
+  color: #fff;
+}
+
+.gquiz-explain {
+  margin-top: 0.7rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: 9px;
+  font-size: 0.87rem;
+  line-height: 1.62;
+}
+
+.gquiz-explain.is-ok {
+  background: var(--emerald-soft);
+  border: 1px solid #c3e2d1;
+  color: var(--ink);
+}
+
+.gquiz-explain.is-err {
+  background: var(--gold-soft);
+  border: 1px solid #ead8a8;
+  color: var(--ink);
+}
+
+.gcourse-bottom-nav {
+  margin-top: 1.5rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.gcourse-bottom-nav button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* ==================== Quiz ==================== */
@@ -1356,9 +1681,12 @@ code {
   .vocab-table .col-meaning { order: 5; width: 100%; padding-top: 0.4rem; border-top: 1px dashed #ece6da; }
 
   .quiz-options { grid-template-columns: 1fr; }
-  .grammar-explain-grid { grid-template-columns: 1fr; }
-  .grammar-card { padding: 0.95rem; }
-  .grammar-title { width: 100%; font-size: 1.04rem; }
+  .grammar-reader .reader-actions { grid-template-columns: 1fr; }
+  .gcourse-section, .gcourse-quiz { padding: 0.92rem; }
+  .gcourse-table { min-width: 420px; font-size: 0.83rem; }
+  .mistake-row { flex-wrap: wrap; }
+  .gcourse-bottom-nav { display: grid; grid-template-columns: 1fr 1fr; }
+  .gcourse-bottom-nav #checkGrammarBtnBottom { grid-column: span 2; order: -1; }
   .quiz-controls { width: 100%; display: grid; grid-template-columns: 1fr; }
   .translate-actions { flex-direction: column; align-items: stretch; }
   .self-rate-btns { display: grid; grid-template-columns: 1fr 1fr; }
@@ -1405,9 +1733,59 @@ code {
 }
 
 [data-theme="dark"] code,
-[data-theme="dark"] .grammar-book-tag,
-[data-theme="dark"] .sentence-num {
+[data-theme="dark"] .sentence-num,
+[data-theme="dark"] .gchapter-group-head,
+[data-theme="dark"] .gquiz-opt-letter {
   background: #2b3038;
+}
+
+[data-theme="dark"] .gcourse-table thead th {
+  background: #262a32;
+}
+
+[data-theme="dark"] .gcourse-table tbody td {
+  border-bottom-color: #2c323c;
+}
+
+[data-theme="dark"] .gcourse-table tbody tr:nth-child(even) {
+  background: #23272f;
+}
+
+[data-theme="dark"] .mistake-row.is-wrong {
+  border-bottom-color: #5b2d3f;
+}
+
+[data-theme="dark"] .mistake-row.is-right {
+  border-bottom-color: #2e543d;
+}
+
+[data-theme="dark"] .mistake-badge.wrong,
+[data-theme="dark"] .mistake-badge.right {
+  background: #1e2126;
+}
+
+[data-theme="dark"] .gcourse-section,
+[data-theme="dark"] .gquiz-item {
+  border-color: #323844;
+}
+
+[data-theme="dark"] .grammar-book-pill {
+  border-color: #2e486b;
+}
+
+[data-theme="dark"] .gquiz-score-pill,
+[data-theme="dark"] .gquiz-explain.is-ok {
+  border-color: #2e543d;
+}
+
+[data-theme="dark"] .gquiz-explain.is-err {
+  border-color: #594b28;
+}
+
+[data-theme="dark"] .gcourse-sec-num,
+[data-theme="dark"] .gquiz-qnum {
+  background: #335c96;
+  color: #fff;
 }
 
 [data-theme="dark"] .main-nav,
@@ -1428,8 +1806,7 @@ code {
   background: #242830;
 }
 
-[data-theme="dark"] .study-table tbody tr.row-mastered,
-[data-theme="dark"] .grammar-card.row-mastered {
+[data-theme="dark"] .study-table tbody tr.row-mastered {
   background: #1b2c22;
   border-color: #2e543d;
 }
@@ -1457,13 +1834,11 @@ code {
   border-color: #2e486b;
 }
 
-[data-theme="dark"] .book-3,
-[data-theme="dark"] .grammar-box.pitfall {
+[data-theme="dark"] .book-3 {
   border-color: #5b3b29;
 }
 
 [data-theme="dark"] .sentence-card,
-[data-theme="dark"] .grammar-box,
 [data-theme="dark"] .grammar-ex-item,
 [data-theme="dark"] .ynote-para {
   border-color: #323844;
@@ -1480,8 +1855,7 @@ code {
 
 [data-theme="dark"] .btn-primary,
 [data-theme="dark"] .book-pill.active,
-[data-theme="dark"] .page-btn.active,
-[data-theme="dark"] .grammar-code {
+[data-theme="dark"] .page-btn.active {
   background: #335c96;
   border-color: #335c96;
   color: #fff;

@@ -10,6 +10,7 @@
       updatedAt: Date.now(),
       lastBook: 2,
       lastLesson: 1,
+      lastGrammarId: "GC:0-1",
       lessons: {},
       vocab: {},
       grammar: {}
@@ -26,6 +27,7 @@
           updatedAt: p.updatedAt || Date.now(),
           lastBook: p.lastBook || 2,
           lastLesson: p.lastLesson || 1,
+          lastGrammarId: p.lastGrammarId || "GC:0-1",
           lessons: p.lessons || {},
           vocab: p.vocab || {},
           grammar: p.grammar || {}
@@ -93,10 +95,10 @@
     maskVocabEn: false,
     maskVocabCn: false,
 
-    grammarModule: "all",
+    currentGrammarId: progress.lastGrammarId || "GC:0-1",
     grammarSearch: "",
     grammarStatus: "all",
-    maskGrammarLogic: false,
+    grammarQuizAnswers: {},
 
     quiz: {
       mode: "translate-b2",
@@ -114,6 +116,12 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function formatRichText(str) {
+    return escapeHtml(str)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br/>");
   }
 
   function debounce(fn, wait = 150) {
@@ -198,7 +206,8 @@
   }
 
   async function ensureGrammarLoaded() {
-    await loadScriptOnce("data/grammar.js");
+    await loadScriptOnce("data/grammar-part1.js");
+    await loadScriptOnce("data/grammar-part2.js");
   }
 
   // ==================== 纯正英文双语音引擎（兼容国产安卓手机） ====================
@@ -404,8 +413,8 @@
       renderLessonReader();
     } else if (tabId === "grammar") {
       await ensureGrammarLoaded();
-      renderGrammarModuleBar();
-      renderGrammarCards();
+      renderGrammarSidebar();
+      renderGrammarReader();
     } else if (tabId === "vocab") {
       await ensureVocabLoaded(state.vocabBook);
       renderVocabBookBar();
@@ -425,13 +434,15 @@
     const doneVocab = Object.values(progress.vocab).filter((r) => r.status === "done").length;
     const wrongVocab = Object.values(progress.vocab).filter((r) => (r.wrongCount || 0) > 0).length;
 
-    const totalGrammar = window.NCE.grammar.length || 52;
-    const doneGrammar = Object.values(progress.grammar).filter((r) => r.status === "done").length;
+    const totalGrammar = window.NCE.grammar.length || 32;
+    const doneGrammar = Object.entries(progress.grammar).filter(
+      ([id, r]) => id.startsWith("GC:") && r.status === "done"
+    ).length;
 
     document.getElementById("statLessonsTotal").textContent = totalLessons;
     document.getElementById("statLessonsDone").textContent = `已打卡 ${doneLessons} 课`;
     document.getElementById("statGrammarTotal").textContent = totalGrammar;
-    document.getElementById("statGrammarDone").textContent = `已掌握 ${doneGrammar} 条`;
+    document.getElementById("statGrammarDone").textContent = `已学完 ${doneGrammar} 节`;
     document.getElementById("statVocabTotal").textContent = totalVocab.toLocaleString();
     document.getElementById("statVocabDone").textContent = `已掌握 ${doneVocab} 词`;
     document.getElementById("statWrongCount").textContent = wrongVocab;
@@ -439,11 +450,16 @@
     document.getElementById("overviewLessonBarText").textContent = `${doneLessons} / ${totalLessons}`;
     document.getElementById("overviewLessonBar").style.width = `${(doneLessons / Math.max(1, totalLessons)) * 100}%`;
 
+    const gBarText = document.getElementById("overviewGrammarBarText");
+    const gBar = document.getElementById("overviewGrammarBar");
+    if (gBarText) gBarText.textContent = `${doneGrammar} / ${totalGrammar}`;
+    if (gBar) gBar.style.width = `${(doneGrammar / Math.max(1, totalGrammar)) * 100}%`;
+
     document.getElementById("overviewVocabBarText").textContent = `${doneVocab} / ${totalVocab.toLocaleString()}`;
     document.getElementById("overviewVocabBar").style.width = `${(doneVocab / Math.max(1, totalVocab)) * 100}%`;
 
     document.getElementById("vocabProgressPill").textContent = `已掌握 ${doneVocab} / ${totalVocab.toLocaleString()}`;
-    document.getElementById("grammarProgressPill").textContent = `已掌握 ${doneGrammar} / ${totalGrammar}`;
+    document.getElementById("grammarProgressPill").textContent = `已学完 ${doneGrammar} / ${totalGrammar} 节`;
     document.getElementById("continueStudyBtn").textContent = `继续学习：第 ${progress.lastBook} 册 Lesson ${String(progress.lastLesson).padStart(3, "0")}`;
 
     renderOverviewBooks();
@@ -634,80 +650,253 @@
       .join("");
   }
 
-  // ==================== 英语核心语法手册模块 ====================
-  function renderGrammarModuleBar() {
-    const bar = document.getElementById("grammarModuleBar");
-    const all = window.NCE.grammar;
-    const mods = [];
-    const counts = new Map();
-    all.forEach((g) => {
-      if (!counts.has(g.module)) mods.push(g.module);
-      counts.set(g.module, (counts.get(g.module) || 0) + 1);
-    });
-
-    bar.innerHTML = [
-      `<span class="book-bar-label">语法模块：</span>`,
-      `<button class="book-pill ${state.grammarModule === "all" ? "active" : ""}" data-gmod="all">全部（${all.length}）</button>`,
-      ...mods.map(
-        (m) => `<button class="book-pill ${state.grammarModule === m ? "active" : ""}" data-gmod="${escapeHtml(m)}">${escapeHtml(m)}（${counts.get(m)}）</button>`
-      )
-    ].join("");
+  // ==================== 零基础英语语法教程模块 ====================
+  function getCurrentGrammarLesson() {
+    const list = window.NCE.grammar || [];
+    return list.find((g) => g.id === state.currentGrammarId) || list[0] || null;
   }
 
-  function renderGrammarCards() {
-    const container = document.getElementById("grammarCards");
-    const empty = document.getElementById("grammarEmptyState");
+  function renderGrammarSidebar() {
+    const listEl = document.getElementById("grammarChapterList");
+    const all = window.NCE.grammar || [];
     const q = state.grammarSearch.trim().toLowerCase();
 
-    const list = window.NCE.grammar.filter((item) => {
-      if (state.grammarModule !== "all" && item.module !== state.grammarModule) return false;
-      const done = isDone("grammar", item.id);
-      if (state.grammarStatus === "mastered" && !done) return false;
-      if (state.grammarStatus === "unmastered" && done) return false;
-      if (!q) return true;
-      return item._search.includes(q);
+    // 按章统计总进度
+    const chapterStats = new Map();
+    all.forEach((g) => {
+      const st = chapterStats.get(g.chapter) || { total: 0, done: 0 };
+      st.total += 1;
+      if (isDone("grammar", g.id)) st.done += 1;
+      chapterStats.set(g.chapter, st);
     });
 
-    if (list.length === 0) {
-      container.innerHTML = "";
-      empty.classList.remove("hidden");
+    const filtered = all.filter((g) => {
+      const done = isDone("grammar", g.id);
+      if (state.grammarStatus === "done" && !done) return false;
+      if (state.grammarStatus === "undone" && done) return false;
+      if (!q) return true;
+      return g._search.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--ink-muted);font-size:0.86rem;">没有匹配的语法章节</div>`;
       return;
     }
 
-    empty.classList.add("hidden");
-    const maskCls = state.maskGrammarLogic ? "is-masked" : "";
+    const groups = [];
+    const groupMap = new Map();
+    filtered.forEach((g) => {
+      if (!groupMap.has(g.chapter)) {
+        const arr = [];
+        groupMap.set(g.chapter, arr);
+        groups.push([g.chapter, arr]);
+      }
+      groupMap.get(g.chapter).push(g);
+    });
 
-    container.innerHTML = list
-      .map((item) => {
-        const done = isDone("grammar", item.id);
+    listEl.innerHTML = groups
+      .map(([chapter, items]) => {
+        const st = chapterStats.get(chapter) || { total: items.length, done: 0 };
         return `
-        <article class="grammar-card ${done ? "row-mastered" : ""}">
-          <div class="grammar-card-head">
-            <input type="checkbox" class="master-checkbox" data-grammar-id="${escapeHtml(item.id)}" ${done ? "checked" : ""} aria-label="标记 ${escapeHtml(item.title)} 已掌握" />
-            <span class="grammar-code">${escapeHtml(item.code)}</span>
-            <span class="grammar-mod-tag">${escapeHtml(item.module)}</span>
-            <span class="grammar-book-tag">${escapeHtml(item.bookRef)}</span>
-            <h3 class="grammar-title">${escapeHtml(item.title)}</h3>
+        <div class="gchapter-group">
+          <div class="gchapter-group-head">
+            <span>${escapeHtml(chapter)}</span>
+            <span class="gchapter-progress">${st.done}/${st.total}</span>
           </div>
+          ${items
+            .map((g) => {
+              const done = isDone("grammar", g.id);
+              const active = g.id === state.currentGrammarId;
+              return `
+              <button class="lesson-item gcourse-nav-item ${active ? "active" : ""}" data-select-grammar="${escapeHtml(g.id)}">
+                <div class="lesson-item-top">
+                  <span class="gcourse-nav-title">${escapeHtml(g.title)}</span>
+                  <span class="lesson-item-done">${done ? "✓" : ""}</span>
+                </div>
+                <div class="lesson-item-preview">${escapeHtml(g.bookRef)} · ${(g.quiz || []).length} 道练习</div>
+              </button>
+            `;
+            })
+            .join("")}
+        </div>
+      `;
+      })
+      .join("");
+  }
 
-          <div class="${maskCls}" data-reveal-cell>
-            <div class="maskable">
-              <div class="grammar-formula">${escapeHtml(item.formula)}</div>
-              <div class="grammar-explain-grid">
-                <div class="grammar-box">
-                  <span class="grammar-box-label">💡 底层逻辑</span>
-                  ${escapeHtml(item.logic)}
+  function renderGrammarQuizHtml(lesson) {
+    const questions = lesson.quiz || [];
+    if (questions.length === 0) return "";
+    const answers = state.grammarQuizAnswers[lesson.id] || {};
+    const letters = ["A", "B", "C", "D"];
+    let answeredCount = 0;
+    let correctCount = 0;
+    questions.forEach((q, idx) => {
+      if (answers[idx] !== undefined) {
+        answeredCount += 1;
+        if (answers[idx] === q.answer) correctCount += 1;
+      }
+    });
+
+    return `
+      <section class="gcourse-quiz">
+        <div class="gquiz-head">
+          <h3 class="gcourse-block-title">✍️ 随堂小练（即时检验理解）</h3>
+          ${
+            answeredCount > 0
+              ? `<div class="gquiz-head-right">
+                  <span class="gquiz-score-pill">已答 ${answeredCount}/${questions.length} · 正确 ${correctCount} 题</span>
+                  <button class="page-btn" id="retryGrammarQuizBtn">重做本节练习</button>
+                </div>`
+              : `<span class="gquiz-hint">直接点击选项即可查看解析</span>`
+          }
+        </div>
+        <div class="gquiz-list">
+          ${questions
+            .map((q, qIdx) => {
+              const userAns = answers[qIdx];
+              const isAnswered = userAns !== undefined;
+              const isRight = isAnswered && userAns === q.answer;
+              return `
+              <div class="gquiz-item">
+                <div class="gquiz-q"><span class="gquiz-qnum">Q${qIdx + 1}</span>${formatRichText(q.q)}</div>
+                <div class="gquiz-options">
+                  ${(q.options || [])
+                    .map((opt, optIdx) => {
+                      let cls = "gquiz-opt";
+                      if (isAnswered) {
+                        if (optIdx === q.answer) cls += " correct";
+                        else if (optIdx === userAns) cls += " wrong";
+                      }
+                      return `
+                      <button class="${cls}" data-gq-idx="${qIdx}" data-gopt-idx="${optIdx}" ${isAnswered ? "disabled" : ""}>
+                        <span class="gquiz-opt-letter">${letters[optIdx] || optIdx + 1}</span>
+                        <span class="gquiz-opt-text">${escapeHtml(opt)}</span>
+                      </button>
+                    `;
+                    })
+                    .join("")}
                 </div>
-                <div class="grammar-box pitfall">
-                  <span class="grammar-box-label">⚠️ 易错避坑</span>
-                  ${escapeHtml(item.pitfall)}
-                </div>
+                ${
+                  isAnswered
+                    ? `<div class="gquiz-explain ${isRight ? "is-ok" : "is-err"}">
+                        <strong>${isRight ? "✅ 回答正确！" : `❌ 正确答案是 ${letters[q.answer] || q.answer + 1}：`}</strong>
+                        ${formatRichText(q.explain)}
+                      </div>`
+                    : ""
+                }
               </div>
-            </div>
-          </div>
+            `;
+            })
+            .join("")}
+        </div>
+      </section>
+    `;
+  }
 
+  function renderGrammarReader() {
+    const all = window.NCE.grammar || [];
+    const lesson = getCurrentGrammarLesson();
+    const bodyEl = document.getElementById("grammarBody");
+
+    if (!lesson) {
+      bodyEl.innerHTML = `<div class="empty-state">正在加载零基础英语语法教程...</div>`;
+      return;
+    }
+
+    state.currentGrammarId = lesson.id;
+    progress.lastGrammarId = lesson.id;
+    saveProgress();
+
+    const curIdx = all.findIndex((g) => g.id === lesson.id);
+    document.getElementById("grammarEyebrow").textContent = `${lesson.chapter} · 第 ${curIdx + 1} / ${all.length} 节`;
+    document.getElementById("grammarTitle").textContent = lesson.title;
+    document.getElementById("grammarBookRef").textContent = `适用阶段：${lesson.bookRef}`;
+
+    const done = isDone("grammar", lesson.id);
+    [document.getElementById("checkGrammarBtn"), document.getElementById("checkGrammarBtnBottom")].forEach((btn) => {
+      if (!btn) return;
+      btn.textContent = done ? "✓ 本节已学完" : "✓ 标记本节已学";
+      btn.classList.toggle("checked", done);
+    });
+
+    const isFirst = curIdx <= 0;
+    const isLast = curIdx < 0 || curIdx >= all.length - 1;
+    [document.getElementById("prevGrammarBtn"), document.getElementById("prevGrammarBtnBottom")].forEach((b) => {
+      if (b) b.disabled = isFirst;
+    });
+    [document.getElementById("nextGrammarBtn"), document.getElementById("nextGrammarBtnBottom")].forEach((b) => {
+      if (b) b.disabled = isLast;
+    });
+
+    const sectionsHtml = (lesson.sections || [])
+      .map((sec, idx) => {
+        const tableHtml = sec.table
+          ? `
+          <div class="gcourse-table-wrap">
+            <table class="gcourse-table">
+              <thead>
+                <tr>${(sec.table.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${(sec.table.rows || [])
+                  .map((row) => `<tr>${row.map((cell) => `<td>${formatRichText(cell)}</td>`).join("")}</tr>`)
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `
+          : "";
+
+        return `
+        <section class="gcourse-section">
+          <div class="gcourse-sec-head">
+            <span class="gcourse-sec-num">${idx + 1}</span>
+            <h3>${escapeHtml(sec.heading)}</h3>
+          </div>
+          ${sec.text ? `<div class="gcourse-sec-text">${formatRichText(sec.text)}</div>` : ""}
+          ${tableHtml}
+        </section>
+      `;
+      })
+      .join("");
+
+    const mistakesHtml =
+      (lesson.mistakes || []).length > 0
+        ? `
+        <section class="gcourse-mistakes">
+          <h3 class="gcourse-block-title">⚠️ 中国人最容易踩的坑（错句 vs 地道正句）</h3>
+          <div class="mistake-list">
+            ${lesson.mistakes
+              .map(
+                (m) => `
+              <div class="mistake-card">
+                <div class="mistake-row is-wrong">
+                  <span class="mistake-badge wrong">❌ 错句</span>
+                  <div class="mistake-en">${escapeHtml(m.wrong)}</div>
+                </div>
+                <div class="mistake-row is-right">
+                  <span class="mistake-badge right">✅ 正句</span>
+                  <div class="mistake-en">${escapeHtml(m.right)}</div>
+                  <button class="speak-btn" data-speak="${escapeHtml(m.right)}" title="朗读正句">🔊</button>
+                </div>
+                <div class="mistake-why"><strong>原因：</strong>${formatRichText(m.why)}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+      `
+        : "";
+
+    const examplesHtml =
+      (lesson.examples || []).length > 0
+        ? `
+        <section class="gcourse-examples">
+          <h3 class="gcourse-block-title">🔊 地道例句精听跟读（点击喇叭听美音）</h3>
           <div class="grammar-ex-list">
-            ${item.examples
+            ${lesson.examples
               .map(
                 ([en, cn]) => `
               <div class="grammar-ex-item">
@@ -721,10 +910,44 @@
               )
               .join("")}
           </div>
-        </article>
-      `;
-      })
-      .join("");
+        </section>
+      `
+        : "";
+
+    bodyEl.innerHTML = `
+      <div class="gcourse-intro">
+        <span class="gcourse-intro-label">💡 大白话导读</span>
+        <div class="gcourse-intro-text">${formatRichText(lesson.intro)}</div>
+      </div>
+      <div class="gcourse-sections">${sectionsHtml}</div>
+      ${mistakesHtml}
+      ${examplesHtml}
+      <div id="gcourseQuizWrap">${renderGrammarQuizHtml(lesson)}</div>
+    `;
+  }
+
+  function goGrammarDelta(delta) {
+    const list = window.NCE.grammar || [];
+    const idx = list.findIndex((g) => g.id === state.currentGrammarId);
+    const targetIdx = idx + delta;
+    if (targetIdx >= 0 && targetIdx < list.length) {
+      stopAudio();
+      state.currentGrammarId = list[targetIdx].id;
+      renderGrammarSidebar();
+      renderGrammarReader();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function toggleCurrentGrammarDone() {
+    const lesson = getCurrentGrammarLesson();
+    if (!lesson) return;
+    const nextState = !isDone("grammar", lesson.id);
+    setDone("grammar", lesson.id, nextState);
+    renderGrammarSidebar();
+    renderGrammarReader();
+    updateStats();
+    showToast(nextState ? `已标记「${lesson.title}」为已学完！` : `已取消本节已学标记`);
   }
 
   // ==================== 单词库模块 ====================
@@ -989,8 +1212,8 @@
     renderLessonSidebar();
     renderLessonReader();
     if (window.NCE.grammar.length > 0) {
-      renderGrammarModuleBar();
-      renderGrammarCards();
+      renderGrammarSidebar();
+      renderGrammarReader();
     }
     renderVocabBookBar();
     renderVocabTable();
@@ -1150,28 +1373,66 @@
       }
     });
 
-    // 语法手册事件
-    document.getElementById("grammarModuleBar").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-gmod]");
-      if (!btn) return;
-      state.grammarModule = btn.dataset.gmod;
-      renderGrammarModuleBar();
-      renderGrammarCards();
-    });
+    // 零基础语法教程事件
     document.getElementById("grammarSearch").addEventListener(
       "input",
       debounce((e) => {
         state.grammarSearch = e.target.value;
-        renderGrammarCards();
+        renderGrammarSidebar();
       })
     );
     document.getElementById("grammarStatusFilter").addEventListener("change", (e) => {
       state.grammarStatus = e.target.value;
-      renderGrammarCards();
+      renderGrammarSidebar();
     });
-    document.getElementById("maskGrammarLogic").addEventListener("change", (e) => {
-      state.maskGrammarLogic = e.target.checked;
-      renderGrammarCards();
+    document.getElementById("grammarChapterList").addEventListener("click", (e) => {
+      const item = e.target.closest("[data-select-grammar]");
+      if (!item) return;
+      stopAudio();
+      state.currentGrammarId = item.dataset.selectGrammar;
+      renderGrammarSidebar();
+      renderGrammarReader();
+      document.getElementById("grammarSidebar").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("mobileGrammarDrawerBtn").addEventListener("click", () => {
+      document.getElementById("grammarSidebar").classList.toggle("open");
+    });
+    document.getElementById("checkGrammarBtn").addEventListener("click", toggleCurrentGrammarDone);
+    document.getElementById("checkGrammarBtnBottom").addEventListener("click", toggleCurrentGrammarDone);
+    document.getElementById("prevGrammarBtn").addEventListener("click", () => goGrammarDelta(-1));
+    document.getElementById("prevGrammarBtnBottom").addEventListener("click", () => goGrammarDelta(-1));
+    document.getElementById("nextGrammarBtn").addEventListener("click", () => goGrammarDelta(1));
+    document.getElementById("nextGrammarBtnBottom").addEventListener("click", () => goGrammarDelta(1));
+
+    // 随堂小练交互（局部刷新，页面不跳动）
+    document.getElementById("grammarBody").addEventListener("click", (e) => {
+      const lesson = getCurrentGrammarLesson();
+      if (!lesson) return;
+      if (e.target.closest("#retryGrammarQuizBtn")) {
+        delete state.grammarQuizAnswers[lesson.id];
+        const wrap = document.getElementById("gcourseQuizWrap");
+        if (wrap) wrap.innerHTML = renderGrammarQuizHtml(lesson);
+        return;
+      }
+      const optBtn = e.target.closest("[data-gq-idx]");
+      if (!optBtn || optBtn.disabled) return;
+      const qIdx = Number(optBtn.dataset.gqIdx);
+      const optIdx = Number(optBtn.dataset.goptIdx);
+      if (!state.grammarQuizAnswers[lesson.id]) state.grammarQuizAnswers[lesson.id] = {};
+      if (state.grammarQuizAnswers[lesson.id][qIdx] !== undefined) return;
+      state.grammarQuizAnswers[lesson.id][qIdx] = optIdx;
+
+      const wrap = document.getElementById("gcourseQuizWrap");
+      if (wrap) wrap.innerHTML = renderGrammarQuizHtml(lesson);
+
+      const questions = lesson.quiz || [];
+      const ans = state.grammarQuizAnswers[lesson.id];
+      const allDone = questions.length > 0 && questions.every((_, i) => ans[i] !== undefined);
+      const allRight = allDone && questions.every((q, i) => ans[i] === q.answer);
+      if (allRight && !isDone("grammar", lesson.id)) {
+        showToast("🎉 本节随堂小练全对！可以点下方「标记本节已学」进入下一节啦");
+      }
     });
 
     // 单词库事件
@@ -1269,10 +1530,6 @@
       if (cb.dataset.vocabId) {
         setDone("vocab", cb.dataset.vocabId, cb.checked);
         cb.closest("tr")?.classList.toggle("row-mastered", cb.checked);
-        updateStats();
-      } else if (cb.dataset.grammarId) {
-        setDone("grammar", cb.dataset.grammarId, cb.checked);
-        cb.closest(".grammar-card")?.classList.toggle("row-mastered", cb.checked);
         updateStats();
       }
     });
