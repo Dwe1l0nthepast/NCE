@@ -1,5 +1,5 @@
 // 新概念英语 1–4 册数据清单与按需注册中心
-window.NCE_DATA_VERSION = "261225g2";
+window.NCE_DATA_VERSION = "261225m1";
 
 window.NCE_BOOKS = [
   {

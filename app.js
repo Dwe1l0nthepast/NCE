@@ -831,10 +831,12 @@
 
     const sectionsHtml = (lesson.sections || [])
       .map((sec, idx) => {
+        const isWideTable = sec.table && (sec.table.headers || []).length >= 4;
         const tableHtml = sec.table
           ? `
+          ${isWideTable ? `<div class="table-scroll-tip mobile-only">↔ 左右滑动查看完整对照表</div>` : ""}
           <div class="gcourse-table-wrap">
-            <table class="gcourse-table">
+            <table class="gcourse-table ${isWideTable ? "is-wide" : ""}">
               <thead>
                 <tr>${(sec.table.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
               </thead>
@@ -1511,8 +1513,13 @@
       renderQuizQuestion();
     });
 
-    // 全局委托：发音、遮挡点开、掌握勾选
+    // 全局委托：抽屉关闭、发音、遮挡点开
     document.body.addEventListener("click", (e) => {
+      const closeBtn = e.target.closest("[data-close-drawer]");
+      if (closeBtn) {
+        document.getElementById(closeBtn.dataset.closeDrawer)?.classList.remove("open");
+        return;
+      }
       const speakEl = e.target.closest("[data-speak]");
       if (speakEl) {
         stopLessonPlayback();

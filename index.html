@@ -21,7 +21,7 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a5f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-family='Georgia,serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=261225g2" />
+  <link rel="stylesheet" href="styles.css?v=261225m1" />
 </head>
 <body>
   <header class="site-header">
@@ -161,6 +161,10 @@
         <!-- 左侧课文目录（手机端可折叠展开） -->
         <aside class="lesson-sidebar" id="lessonSidebar">
           <div class="sidebar-head">
+            <div class="sidebar-mobile-bar mobile-only">
+              <strong>📖 选择本册课文</strong>
+              <button type="button" class="pill-btn" data-close-drawer="lessonSidebar">✕ 关闭</button>
+            </div>
             <input type="search" id="lessonSearch" class="search-input" placeholder="搜课号或句子关键词..." />
             <select id="lessonStatusFilter" class="select-input" aria-label="课文状态筛选">
               <option value="all">全部课文</option>
@@ -248,6 +252,10 @@
         <!-- 左侧 8 章目录（手机端可折叠展开） -->
         <aside class="lesson-sidebar" id="grammarSidebar">
           <div class="sidebar-head">
+            <div class="sidebar-mobile-bar mobile-only">
+              <strong>🧩 选择语法章节（8 章 32 节）</strong>
+              <button type="button" class="pill-btn" data-close-drawer="grammarSidebar">✕ 关闭</button>
+            </div>
             <input type="search" id="grammarSearch" class="search-input" placeholder="搜章节、时态、从句、易错点..." />
             <select id="grammarStatusFilter" class="select-input" aria-label="语法学习状态">
               <option value="all">全部章节（32 节）</option>
@@ -425,7 +433,7 @@
     </p>
   </footer>
 
-  <script src="data/manifest.js?v=261225g2"></script>
-  <script src="app.js?v=261225g2"></script>
+  <script src="data/manifest.js?v=261225m1"></script>
+  <script src="app.js?v=261225m1"></script>
 </body>
 </html>
